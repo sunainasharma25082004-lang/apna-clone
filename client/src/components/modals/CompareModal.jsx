@@ -19,7 +19,7 @@ export default function CompareModal({ isOpen, onClose, onSelectForCounselling }
             setColleges(data.data);
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [isOpen]);
 

@@ -1,11 +1,16 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { seedColleges } from './seedData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const STORE_PATH = path.join(__dirname, 'store.json');
+const BUNDLED_STORE_PATH = path.join(__dirname, 'store.json');
+// Vercel serverless bundles are read-only outside os.tmpdir()
+const STORE_PATH = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'apna-advantage-store.json')
+  : BUNDLED_STORE_PATH;
 
 // Generate unique ID helper
 function generateId(prefix = 'id') {
@@ -65,6 +70,9 @@ function buildInitialPrograms(colleges) {
 // Read store from disk
 export function readStore() {
   try {
+    if (STORE_PATH !== BUNDLED_STORE_PATH && !fs.existsSync(STORE_PATH) && fs.existsSync(BUNDLED_STORE_PATH)) {
+      fs.copyFileSync(BUNDLED_STORE_PATH, STORE_PATH);
+    }
     if (fs.existsSync(STORE_PATH)) {
       const data = fs.readFileSync(STORE_PATH, 'utf-8');
       const parsed = JSON.parse(data);

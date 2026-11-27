@@ -23,7 +23,11 @@ app.use(cors());
 app.use(express.json());
 
 let isMongoConnected = false;
-const MONGODB_URI = process.env.MONGODB_URI || (process.env.NODE_ENV === 'production' ? '' : 'mongodb://127.0.0.1:27017/apna_advantage');
+const MONGODB_URI =
+  process.env.MONGODB_URI ||
+  (process.env.NODE_ENV === 'production' || process.env.VERCEL
+    ? ''
+    : 'mongodb://127.0.0.1:27017/apna_advantage');
 
 // Initialize DB with graceful fallback
 async function initDatabase() {
@@ -56,7 +60,12 @@ async function initDatabase() {
   }
 }
 
-initDatabase();
+const dbInitPromise = initDatabase();
+
+app.use(async (req, res, next) => {
+  await dbInitPromise;
+  next();
+});
 
 // ==================== SYSTEM & STATS ====================
 
@@ -466,7 +475,7 @@ app.patch('/api/counselling/:id', async (req, res) => {
     if (isMongoConnected) {
       try {
         await CounsellingLead.findByIdAndUpdate(id, { $set: { status } });
-      } catch (mErr) {}
+      } catch (mErr) { }
     }
 
     res.json({ success: true, message: 'Lead status updated.', data: updated });
@@ -485,7 +494,7 @@ app.delete('/api/counselling/:id', async (req, res) => {
     if (isMongoConnected) {
       try {
         await CounsellingLead.findByIdAndDelete(id);
-      } catch (mErr) {}
+      } catch (mErr) { }
     }
 
     res.json({ success: true, message: 'Lead deleted.' });
@@ -555,6 +564,10 @@ if (fs.existsSync(clientDistPath)) {
   });
 }
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 Apna Advantage Server running on http://0.0.0.0:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Apna Advantage Server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+export default app;
