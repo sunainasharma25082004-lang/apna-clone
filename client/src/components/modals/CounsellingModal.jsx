@@ -5,6 +5,7 @@ import {
   DollarSign, Monitor, Wallet, MapPin
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { API_BASE } from '../../config/api';
 
 // ==========================================
 // 15 COLLEGES DATA (Exact Match with 11.png)
@@ -324,7 +325,7 @@ export default function CounsellingModal({
 
   // Submission to backend
   const submitLeadToBackend = () => {
-    fetch('http://localhost:5000/api/counselling', {
+    fetch(`${API_BASE}/counselling`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

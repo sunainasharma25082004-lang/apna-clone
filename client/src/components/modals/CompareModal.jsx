@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Check, Star, ShieldCheck, Award, Banknote, Clock, ArrowRight } from 'lucide-react';
+import { API_BASE } from '../../config/api';
 
 export default function CompareModal({ isOpen, onClose, onSelectForCounselling }) {
   const [colleges, setColleges] = useState([]);
@@ -11,7 +12,7 @@ export default function CompareModal({ isOpen, onClose, onSelectForCounselling }
 
   useEffect(() => {
     if (isOpen) {
-      fetch('http://localhost:5000/api/colleges')
+      fetch(`${API_BASE}/colleges`)
         .then(res => res.json())
         .then(data => {
           if (data.success) {

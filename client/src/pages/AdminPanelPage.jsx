@@ -4,8 +4,7 @@ import {
   CheckCircle, AlertCircle, ArrowLeft, RefreshCw, Filter, ExternalLink,
   ChevronRight, Sparkles, Layers, DollarSign, MapPin, Award, Star, Globe, X
 } from 'lucide-react';
-
-const API_BASE = 'http://localhost:5000/api';
+import { API_BASE } from '../config/api';
 
 const DEGREE_LEVELS = ['Bachelors', 'Masters', 'Doctorate', 'Certifications', 'Diploma'];
 const COMMON_STREAMS = ['MBA', 'MCA', 'BBA', 'BCA', 'B.COM', 'M.COM', 'BA', 'MA', 'AI', 'DATA SCIENCE', 'PGDM', 'DBA', 'PHD'];

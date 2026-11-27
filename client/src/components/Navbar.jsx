@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, ChevronRight, X, ArrowRight } from 'lucide-react';
+import { API_BASE } from '../config/api';
 
 export default function Navbar({ 
   currentPage = 'home',
@@ -54,7 +55,7 @@ export default function Navbar({
     setSearchTerm(term);
     if (term.trim().length > 1) {
       setIsSearchOpen(true);
-      fetch(`http://localhost:5000/api/programs?search=${encodeURIComponent(term)}`)
+      fetch(`${API_BASE}/programs?search=${encodeURIComponent(term)}`)
         .then(res => res.json())
         .then(data => {
           if (data.success) {

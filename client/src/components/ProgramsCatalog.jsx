@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, GraduationCap, Star, Award, FileText, BookOpen, Banknote } from 'lucide-react';
+import { API_BASE } from '../config/api';
 
 export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare }) {
   const [activeTab, setActiveTab] = useState('Bachelors');
@@ -33,14 +34,14 @@ export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare }) {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`http://localhost:5000/api/programs?level=${encodeURIComponent(activeTab)}&stream=${encodeURIComponent(activeStream)}`)
+    fetch(`${API_BASE}/programs?level=${encodeURIComponent(activeTab)}&stream=${encodeURIComponent(activeStream)}`)
       .then(res => res.json())
       .then(data => {
         if (data.success && data.data.length > 0) {
           setPrograms(data.data);
         } else {
           // Fallback if specific combination is sparse: query all programs for this degree level
-          fetch(`http://localhost:5000/api/programs?level=${encodeURIComponent(activeTab)}`)
+          fetch(`${API_BASE}/programs?level=${encodeURIComponent(activeTab)}`)
             .then(r => r.json())
             .then(fallbackData => {
               setPrograms(fallbackData.data || []);

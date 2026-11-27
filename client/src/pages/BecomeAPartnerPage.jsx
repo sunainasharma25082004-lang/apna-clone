@@ -4,6 +4,7 @@ import {
   Phone, Mail, Share2, User, Users, Award, TrendingUp, Wallet, Building2, 
   Sparkles, X, Star, Laptop, MessageSquare, GraduationCap, Globe, Calendar, ExternalLink
 } from 'lucide-react';
+import { API_BASE } from '../config/api';
 
 const partnerUniversities = [
   {
@@ -131,7 +132,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
     e.preventDefault();
     setIsSubmitting(true);
     // Send lead to backend API
-    fetch('http://localhost:5000/api/counselling', {
+    fetch(`${API_BASE}/counselling`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

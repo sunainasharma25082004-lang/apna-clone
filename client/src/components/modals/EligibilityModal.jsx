@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, CheckCircle, Award, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { API_BASE } from '../../config/api';
 
 export default function EligibilityModal({ isOpen, onClose, onOpenCounselling }) {
   const [step, setStep] = useState(1);
@@ -15,7 +16,7 @@ export default function EligibilityModal({ isOpen, onClose, onOpenCounselling })
   const handleCalculate = async () => {
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5000/api/eligibility', {
+      const res = await fetch(`${API_BASE}/eligibility`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

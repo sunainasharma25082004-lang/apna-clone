@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -10,6 +13,9 @@ import * as store from './data/storeManager.js';
 
 dotenv.config();
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -17,10 +23,15 @@ app.use(cors());
 app.use(express.json());
 
 let isMongoConnected = false;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/apna_advantage';
+const MONGODB_URI = process.env.MONGODB_URI || (process.env.NODE_ENV === 'production' ? '' : 'mongodb://127.0.0.1:27017/apna_advantage');
 
 // Initialize DB with graceful fallback
 async function initDatabase() {
+  if (!MONGODB_URI) {
+    console.log('ℹ️ No MONGODB_URI configured. Running with persistent JSON store.');
+    isMongoConnected = false;
+    return;
+  }
   try {
     await mongoose.connect(MONGODB_URI, {
       serverSelectionTimeoutMS: 2000
@@ -533,6 +544,17 @@ app.post('/api/eligibility', (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Apna Advantage Backend running on http://localhost:${PORT}`);
+const clientDistPath = path.resolve(__dirname, '../client/dist');
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get('*', (req, res) => {
+    if (req.path.startsWith('/api')) {
+      return res.status(404).json({ success: false, message: 'API route not found.' });
+    }
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Apna Advantage Server running on http://0.0.0.0:${PORT}`);
 });
