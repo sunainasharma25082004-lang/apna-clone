@@ -18,7 +18,7 @@ export default function EducationOutcomes({ onOpenCounselling, onOpenEligibility
     },
     {
       id: 3,
-      title: 'UNLOCK APNA\nADVANTAGE BENEFITS',
+      title: 'UNLOCK UNITY\nBENEFITS',
       description: 'Unlock direct HR connects, 1:1 career coaching, and exclusive career support.',
       btnText: 'CLAIM YOUR BENEFITS',
       onClick: onOpenEligibility

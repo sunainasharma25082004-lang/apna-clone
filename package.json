@@ -1,7 +1,7 @@
 {
-  "name": "apna-advantage",
+  "name": "unity",
   "version": "1.0.0",
-  "description": "Apna Advantage - India's Top Online Programs Portal (MERN Stack)",
+  "description": "Unity - India's Top Online Programs Portal (MERN Stack)",
   "scripts": {
     "server": "node server/server.js",
     "client": "npm --prefix client run dev",

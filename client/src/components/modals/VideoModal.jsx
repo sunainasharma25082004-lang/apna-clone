@@ -28,8 +28,8 @@ export default function VideoModal({ isOpen, onClose }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 800, color: '#facc15' }}>apna</span>
-            <span style={{ fontSize: '13px', fontWeight: 900, color: '#ffffff' }}>advantage student story</span>
+            <span style={{ fontSize: '13px', fontWeight: 900, color: '#facc15' }}>unity</span>
+            <span style={{ fontSize: '13px', fontWeight: 800, color: '#ffffff' }}>student story</span>
           </div>
 
           <button
@@ -57,7 +57,7 @@ export default function VideoModal({ isOpen, onClose }) {
             width="100%"
             height="100%"
             src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=0"
-            title="Apna Advantage Student Story"
+            title="Unity Student Story"
             frameBorder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -106,7 +106,7 @@ export default function VideoModal({ isOpen, onClose }) {
               </h3>
 
               <p style={{ fontSize: '14.5px', color: '#cbd5e1', lineHeight: 1.5, maxWidth: '600px' }}>
-                “Balancing a full-time tech role with an online MCA seemed impossible until I met my Apna Advantage counsellor. They guided me through flexible exam schedules, zero-cost EMI, and direct mock interviews with partner recruiters.”
+                “Balancing a full-time tech role with an online MCA seemed impossible until I met my Unity counsellor. They guided me through flexible exam schedules, zero-cost EMI, and direct mock interviews with partner recruiters.”
               </p>
             </div>
           </div>

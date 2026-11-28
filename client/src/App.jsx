@@ -21,6 +21,7 @@ import CounsellingModal from './components/modals/CounsellingModal';
 import CompareModal from './components/modals/CompareModal';
 import EligibilityModal from './components/modals/EligibilityModal';
 import VideoModal from './components/modals/VideoModal';
+import UnityPaymentModal from './components/modals/UnityPaymentModal';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState(() => {
@@ -34,6 +35,34 @@ export default function App() {
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isEligibilityOpen, setIsEligibilityOpen] = useState(false);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
+  const [unityPaymentModal, setUnityPaymentModal] = useState({
+    isOpen: false,
+    purpose: 'college_booking',
+    collegeName: '',
+    collegeSlug: '',
+    programId: '',
+    programName: '',
+    stream: ''
+  });
+
+  const handleOpenPaymentBooking = ({
+    purpose = 'college_booking',
+    collegeName = 'Lovely Professional University',
+    collegeSlug = '',
+    programId = '',
+    programName = '',
+    stream = ''
+  } = {}) => {
+    setUnityPaymentModal({
+      isOpen: true,
+      purpose,
+      collegeName,
+      collegeSlug,
+      programId,
+      programName,
+      stream
+    });
+  };
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -140,6 +169,7 @@ export default function App() {
             {currentPage === 'compare' ? (
               <CompareCollegesPage
                 onOpenCounselling={handleOpenCounselling}
+                onOpenPaymentBooking={handleOpenPaymentBooking}
                 onNavigateHome={navigateToHome}
               />
             ) : (
@@ -167,6 +197,7 @@ export default function App() {
                 <ProgramsCatalog
                   onOpenCounselling={handleOpenCounselling}
                   onOpenCompare={navigateToCompare}
+                  onOpenPaymentBooking={handleOpenPaymentBooking}
                 />
 
                 {/* 6. Testimonial Cyber Banner & 4 Category Columns (Image 5) */}
@@ -174,13 +205,14 @@ export default function App() {
                   onOpenCounselling={handleOpenCounselling}
                   onOpenVideo={() => setIsVideoOpen(true)}
                   onSelectCollege={(slug) => {
-                    handleOpenCounselling(null, slug);
+                    handleOpenPaymentBooking({ purpose: 'college_booking', collegeName: slug, collegeSlug: slug });
                   }}
                 />
 
                 {/* 7. Globally Recognised Universities Arched Carousel (Image 6) */}
                 <GloballyRecognised
                   onOpenCounselling={handleOpenCounselling}
+                  onOpenPaymentBooking={handleOpenPaymentBooking}
                 />
 
                 {/* 8. Online Degrees Preferred by Recruiters 3D Podiums (Image 7) */}
@@ -205,6 +237,7 @@ export default function App() {
                 {/* 11. Pick the Right University Comparison Carousel (Image 11) */}
                 <UniversityComparison
                   onOpenCompare={navigateToCompare}
+                  onOpenPaymentBooking={handleOpenPaymentBooking}
                 />
 
                 {/* 12. Education that Drives Outcomes 3 Outcome Cards (Image 12) */}
@@ -239,6 +272,7 @@ export default function App() {
         isOpen={isCompareOpen}
         onClose={() => setIsCompareOpen(false)}
         onSelectForCounselling={handleOpenCounselling}
+        onOpenPaymentBooking={handleOpenPaymentBooking}
       />
 
       <EligibilityModal
@@ -250,6 +284,12 @@ export default function App() {
       <VideoModal
         isOpen={isVideoOpen}
         onClose={() => setIsVideoOpen(false)}
+      />
+
+      <UnityPaymentModal
+        isOpen={unityPaymentModal.isOpen}
+        onClose={() => setUnityPaymentModal(prev => ({ ...prev, isOpen: false }))}
+        bookingContext={unityPaymentModal}
       />
     </div>
   );

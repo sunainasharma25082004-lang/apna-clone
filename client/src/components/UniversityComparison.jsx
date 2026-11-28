@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
-import { ArrowRight, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { ArrowRight, Star, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { API_BASE } from '../config/api';
 
-const compareUniversities = [
+const fallbackCompareUniversities = [
   {
     name: 'Golden Gate University',
     slug: 'golden-gate-university',
@@ -52,8 +53,28 @@ const compareUniversities = [
   }
 ];
 
-export default function UniversityComparison({ onOpenCompare }) {
+export default function UniversityComparison({ onOpenCompare, onOpenPaymentBooking }) {
   const scrollRef = useRef(null);
+  const [universities, setUniversities] = useState(fallbackCompareUniversities);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/colleges`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          const mapped = data.data.map(col => ({
+            name: col.name,
+            slug: col.slug,
+            fees: col.feesLevel || '₹ ₹ ₹',
+            rating: Math.round(col.rating || 5),
+            naac: col.naacGrade ? `NAAC ${col.naacGrade}` : 'UGC Approved',
+            image: col.image
+          }));
+          setUniversities(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const scroll = (direction) => {
     if (scrollRef.current) {
@@ -170,9 +191,9 @@ export default function UniversityComparison({ onOpenCompare }) {
             scrollbarWidth: 'none'
           }}
         >
-          {compareUniversities.map((college, idx) => (
+          {universities.map((college, idx) => (
             <div
-              key={idx}
+              key={college.slug || idx}
               onClick={onOpenCompare}
               className="hover-lift"
               style={{
@@ -278,6 +299,55 @@ export default function UniversityComparison({ onOpenCompare }) {
                     ))}
                   </div>
                 </div>
+
+                {onOpenPaymentBooking && (
+                  <div style={{ display: 'flex', gap: '6px', marginTop: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenPaymentBooking({ purpose: 'college_booking', collegeName: college.name, collegeSlug: college.slug });
+                      }}
+                      style={{
+                        flex: 1,
+                        backgroundColor: '#ffffff',
+                        color: '#2e1065',
+                        border: 'none',
+                        padding: '6px 8px',
+                        borderRadius: '8px',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Book ₹200
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenPaymentBooking({ purpose: 'brochure_download', collegeName: college.name, collegeSlug: college.slug });
+                      }}
+                      style={{
+                        flex: 1,
+                        backgroundColor: 'rgba(255,255,255,0.16)',
+                        color: '#ffffff',
+                        border: '1px solid rgba(255,255,255,0.35)',
+                        padding: '6px 8px',
+                        borderRadius: '8px',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      <Download size={11} /> Brochure
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ))}

@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 const BUNDLED_STORE_PATH = path.join(__dirname, 'store.json');
 // Vercel serverless bundles are read-only outside os.tmpdir()
 const STORE_PATH = process.env.VERCEL
-  ? path.join(os.tmpdir(), 'apna-advantage-store.json')
+  ? path.join(os.tmpdir(), 'unity-store.json')
   : BUNDLED_STORE_PATH;
 
 // Generate unique ID helper
@@ -161,6 +161,9 @@ export function addCollege(collegeData) {
     shortName: collegeData.shortName || collegeData.name,
     logo: collegeData.logo || 'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=120&auto=format&fit=crop&q=80',
     image: collegeData.image || 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600&auto=format&fit=crop&q=80',
+    brochureUrl: collegeData.brochureUrl || '',
+    brochureName: collegeData.brochureName || '',
+    description: collegeData.description || '',
     naacGrade: collegeData.naacGrade || 'A+',
     nirfRank: Number(collegeData.nirfRank) || 50,
     rating: Number(collegeData.rating) || 4.8,
@@ -204,6 +207,8 @@ export function addCollege(collegeData) {
         collegeSlug: newCollege.slug,
         collegeLogo: newCollege.logo,
         collegeImage: newCollege.image,
+        brochureUrl: newCollege.brochureUrl || '',
+        brochureName: newCollege.brochureName || '',
         fee: newCollege.startingFee,
         feeNum: newCollege.startingFeeNum,
         duration: newCollege.duration,
@@ -247,6 +252,10 @@ export function updateCollege(idOrSlug, updateData) {
       p.collegeSlug = updated.slug;
       if (updated.logo) p.collegeLogo = updated.logo;
       if (updated.image) p.collegeImage = updated.image;
+      if (updated.brochureUrl && !p.brochureUrl) {
+        p.brochureUrl = updated.brochureUrl;
+        p.brochureName = updated.brochureName || '';
+      }
     }
   });
 
@@ -337,6 +346,9 @@ export function addProgram(programData) {
     specializations: Array.isArray(programData.specializations)
       ? programData.specializations
       : (programData.specializations ? programData.specializations.split(',').map(s => s.trim()) : ['General']),
+    brochureUrl: programData.brochureUrl || (col ? col.brochureUrl || '' : ''),
+    brochureName: programData.brochureName || (col ? col.brochureName || '' : ''),
+    description: programData.description || '',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
@@ -425,6 +437,86 @@ export function deleteLead(id) {
   return true;
 }
 
+// ==================== UPLOADED FILES ====================
+
+export function saveFile({ fileName, mimeType, dataBase64, category = 'image' }) {
+  const store = readStore();
+  if (!Array.isArray(store.files)) store.files = [];
+
+  const cleanBase64 = dataBase64.includes(',') ? dataBase64.split(',')[1] : dataBase64;
+  const size = Buffer.from(cleanBase64, 'base64').length;
+  const fileRecord = {
+    _id: generateId('file'),
+    fileName: fileName || 'upload',
+    mimeType: mimeType || 'application/octet-stream',
+    size,
+    category,
+    dataBase64: cleanBase64,
+    createdAt: new Date().toISOString()
+  };
+
+  store.files.unshift(fileRecord);
+  writeStore(store);
+
+  return {
+    _id: fileRecord._id,
+    fileName: fileRecord.fileName,
+    mimeType: fileRecord.mimeType,
+    size: fileRecord.size,
+    category: fileRecord.category,
+    url: `/api/files/${fileRecord._id}`
+  };
+}
+
+export function getFileById(id) {
+  const store = readStore();
+  if (!Array.isArray(store.files)) return null;
+  return store.files.find(f => f._id === id) || null;
+}
+
+// ==================== ₹200 UNITY PAYMENTS & BOOKINGS ====================
+
+export function getPayments() {
+  const store = readStore();
+  return store.payments || [];
+}
+
+export function getPaymentById(idOrReceipt) {
+  const store = readStore();
+  if (!Array.isArray(store.payments)) return null;
+  return store.payments.find(p => p._id === idOrReceipt || p.receiptNo === idOrReceipt) || null;
+}
+
+export function createPaymentBooking(paymentData) {
+  const store = readStore();
+  if (!Array.isArray(store.payments)) store.payments = [];
+
+  const receiptNo = `UNITY-${Date.now().toString().slice(-6)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+  const newPayment = {
+    _id: generateId('pay'),
+    receiptNo,
+    amount: 200,
+    currency: 'INR',
+    paidTo: 'Unity',
+    status: 'paid',
+    purpose: paymentData.purpose || 'college_booking',
+    paymentMethod: paymentData.paymentMethod || 'UPI',
+    studentName: paymentData.studentName,
+    phone: paymentData.phone,
+    email: paymentData.email || '',
+    collegeName: paymentData.collegeName || '',
+    collegeSlug: paymentData.collegeSlug || '',
+    programId: paymentData.programId || '',
+    programName: paymentData.programName || '',
+    brochureUrl: paymentData.brochureUrl || '',
+    createdAt: new Date().toISOString()
+  };
+
+  store.payments.unshift(newPayment);
+  writeStore(store);
+  return newPayment;
+}
+
 // ==================== STATS ====================
 
 export function getStats() {
@@ -434,15 +526,19 @@ export function getStats() {
     const lvl = p.degreeLevel || 'Other';
     degreeCounts[lvl] = (degreeCounts[lvl] || 0) + 1;
   });
+  const payments = store.payments || [];
 
   return {
     totalColleges: store.colleges.length,
     totalPrograms: store.programs.length,
     totalLeads: (store.leads || []).length,
+    totalPayments: payments.length,
+    totalRevenue: payments.reduce((sum, p) => sum + (Number(p.amount) || 200), 0),
     degreeCounts,
     recentColleges: store.colleges.slice(0, 5),
     recentPrograms: store.programs.slice(0, 5),
-    recentLeads: (store.leads || []).slice(0, 5)
+    recentLeads: (store.leads || []).slice(0, 5),
+    recentPayments: payments.slice(0, 5)
   };
 }
 
@@ -459,7 +555,9 @@ export function resetToSeed() {
   const freshStore = {
     colleges: initialColleges,
     programs: initialPrograms,
-    leads: []
+    leads: [],
+    payments: [],
+    files: []
   };
 
   writeStore(freshStore);

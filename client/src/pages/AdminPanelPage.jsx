@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   GraduationCap, Building2, BookOpen, Users, Plus, Search, Edit3, Trash2,
   CheckCircle, AlertCircle, ArrowLeft, RefreshCw, Filter, ExternalLink,
-  ChevronRight, Sparkles, Layers, DollarSign, MapPin, Award, Star, Globe, X
+  ChevronRight, Sparkles, Layers, DollarSign, MapPin, Award, Star, Globe, X,
+  Upload, FileText, CreditCard, Image
 } from 'lucide-react';
 import { API_BASE } from '../config/api';
 
@@ -16,14 +17,16 @@ const CATEGORY_TAGS = [
 ];
 
 export default function AdminPanelPage({ onNavigateHome }) {
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'colleges' | 'courses' | 'leads'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'colleges' | 'courses' | 'leads' | 'payments'
   const [stats, setStats] = useState(null);
   const [colleges, setColleges] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [leads, setLeads] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [serverOnline, setServerOnline] = useState(false);
   const [toast, setToast] = useState(null);
+  const [uploadingField, setUploadingField] = useState('');
 
   // Search & filter states
   const [collegeSearch, setCollegeSearch] = useState('');
@@ -60,6 +63,9 @@ export default function AdminPanelPage({ onNavigateHome }) {
     categoryTags: ['students-top-choice'],
     logo: '',
     image: '',
+    brochureUrl: '',
+    brochureName: '',
+    description: '',
     autoCreatePrograms: true
   });
 
@@ -74,12 +80,54 @@ export default function AdminPanelPage({ onNavigateHome }) {
     duration: '2 Years',
     mode: '100% Online',
     rating: 4.8,
-    specializations: 'Finance, Marketing, Business Analytics, HR'
+    specializations: 'Finance, Marketing, Business Analytics, HR',
+    brochureUrl: '',
+    brochureName: '',
+    description: ''
   });
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3500);
+  };
+
+  const handleFileUpload = async (file, category, onSuccess) => {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('File size must be under 10 MB', 'error');
+      return;
+    }
+    setUploadingField(category);
+    try {
+      const dataBase64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch(`${API_BASE}/upload`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fileName: file.name,
+          mimeType: file.type || (category.includes('brochure') ? 'application/pdf' : 'image/png'),
+          dataBase64,
+          category
+        })
+      });
+      const json = await res.json();
+      if (json.success && json.data?.url) {
+        onSuccess(json.data);
+        showToast(`${file.name} uploaded successfully!`);
+      } else {
+        showToast(json.message || 'Upload failed', 'error');
+      }
+    } catch (err) {
+      showToast('Error uploading file', 'error');
+    } finally {
+      setUploadingField('');
+    }
   };
 
   // Load all data
@@ -120,6 +168,13 @@ export default function AdminPanelPage({ onNavigateHome }) {
         const leadsData = await leadsRes.json();
         if (leadsData.success) setLeads(leadsData.data || []);
       }
+
+      // 5. ₹200 Unity Payments & Bookings
+      const payRes = await fetch(`${API_BASE}/payments`).catch(() => null);
+      if (payRes && payRes.ok) {
+        const payData = await payRes.json();
+        if (payData.success) setPayments(payData.data || []);
+      }
     } catch (err) {
       console.error('Failed to load admin data:', err);
     } finally {
@@ -155,6 +210,9 @@ export default function AdminPanelPage({ onNavigateHome }) {
         categoryTags: Array.isArray(college.categoryTags) ? college.categoryTags : ['students-top-choice'],
         logo: college.logo || '',
         image: college.image || '',
+        brochureUrl: college.brochureUrl || '',
+        brochureName: college.brochureName || '',
+        description: college.description || '',
         autoCreatePrograms: false
       });
     } else {
@@ -179,6 +237,9 @@ export default function AdminPanelPage({ onNavigateHome }) {
         categoryTags: ['students-top-choice'],
         logo: 'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?w=120&auto=format&fit=crop&q=80',
         image: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=600&auto=format&fit=crop&q=80',
+        brochureUrl: '',
+        brochureName: '',
+        description: '',
         autoCreatePrograms: true
       });
     }
@@ -234,7 +295,10 @@ export default function AdminPanelPage({ onNavigateHome }) {
         rating: program.rating || 4.8,
         specializations: Array.isArray(program.specializations)
           ? program.specializations.join(', ')
-          : (program.specializations || '')
+          : (program.specializations || ''),
+        brochureUrl: program.brochureUrl || '',
+        brochureName: program.brochureName || '',
+        description: program.description || ''
       });
     } else {
       setEditingProgram(null);
@@ -249,7 +313,10 @@ export default function AdminPanelPage({ onNavigateHome }) {
         duration: '2 Years',
         mode: '100% Online',
         rating: 4.8,
-        specializations: 'Marketing, Finance, Business Analytics, HR'
+        specializations: 'Marketing, Finance, Business Analytics, HR',
+        brochureUrl: '',
+        brochureName: '',
+        description: ''
       });
     }
     setIsProgramModalOpen(true);
@@ -415,11 +482,8 @@ export default function AdminPanelPage({ onNavigateHome }) {
           {/* Logo & Portal Badge */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#facc15', letterSpacing: '0.04em' }}>
-                apna
-              </span>
-              <span style={{ fontSize: '22px', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.03em' }}>
-                advantage
+              <span style={{ fontSize: '24px', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.03em' }}>
+                unity
               </span>
             </div>
 
@@ -616,6 +680,28 @@ export default function AdminPanelPage({ onNavigateHome }) {
             <Users size={16} />
             <span>Counselling Enquiries ({leads.length})</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('payments')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '12px 20px',
+              border: 'none',
+              background: 'none',
+              fontSize: '14px',
+              fontWeight: activeTab === 'payments' ? 700 : 600,
+              color: activeTab === 'payments' ? '#4e12bb' : '#64748b',
+              borderBottom: activeTab === 'payments' ? '3px solid #4e12bb' : '3px solid transparent',
+              cursor: 'pointer',
+              marginBottom: '-2px',
+              transition: 'all 0.2s'
+            }}
+          >
+            <CreditCard size={16} />
+            <span>₹200 Bookings & Brochures ({payments.length})</span>
+          </button>
         </div>
 
         {/* TAB 1: OVERVIEW */}
@@ -648,13 +734,17 @@ export default function AdminPanelPage({ onNavigateHome }) {
 
               <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Student Enquiries</span>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Unity ₹200 Revenue</span>
                   <div style={{ width: '42px', height: '42px', borderRadius: '10px', backgroundColor: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Users size={22} color="#16a34a" />
+                    <CreditCard size={22} color="#16a34a" />
                   </div>
                 </div>
-                <div style={{ fontSize: '32px', fontWeight: 900, color: '#0f172a' }}>{leads.length}</div>
-                <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '6px' }}>Counselling session bookings</div>
+                <div style={{ fontSize: '32px', fontWeight: 900, color: '#0f172a' }}>
+                  ₹{(payments.length * 200).toLocaleString('en-IN')}
+                </div>
+                <div style={{ fontSize: '12.5px', color: '#64748b', marginTop: '6px' }}>
+                  {payments.length} paid bookings & brochures • {leads.length} enquiries
+                </div>
               </div>
 
               <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #e2e8f0', boxShadow: '0 2px 10px rgba(0,0,0,0.03)' }}>
@@ -940,7 +1030,14 @@ export default function AdminPanelPage({ onNavigateHome }) {
                               />
                               <div>
                                 <div style={{ fontWeight: 700, color: '#0f172a' }}>{col.name}</div>
-                                <div style={{ fontSize: '11.5px', color: '#64748b' }}>Slug: {col.slug}</div>
+                                <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                  <span>Slug: {col.slug}</span>
+                                  {col.brochureUrl && (
+                                    <span style={{ backgroundColor: '#dcfce7', color: '#15803d', fontSize: '10px', fontWeight: 700, padding: '1px 6px', borderRadius: '4px' }}>
+                                      PDF Brochure
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </td>
@@ -1358,6 +1455,77 @@ export default function AdminPanelPage({ onNavigateHome }) {
           </div>
         )}
 
+        {/* TAB 5: ₹200 UNITY BOOKINGS & BROCHURE PAYMENTS */}
+        {activeTab === 'payments' && (
+          <div>
+            <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+              <div style={{ padding: '18px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#0f172a' }}>Unity ₹200 Bookings & Brochure Downloads</h3>
+                  <p style={{ fontSize: '12.5px', color: '#64748b' }}>Every college booking, course booking, seat reservation, and brochure download paid to Unity (₹200 each)</p>
+                </div>
+                <div style={{ backgroundColor: '#dcfce7', color: '#15803d', padding: '8px 16px', borderRadius: '9999px', fontSize: '13px', fontWeight: 800 }}>
+                  Total Collected: ₹{(payments.length * 200).toLocaleString('en-IN')}
+                </div>
+              </div>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#f1f5f9', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
+                      <th style={{ padding: '14px 18px', fontWeight: 700 }}>Receipt</th>
+                      <th style={{ padding: '14px 18px', fontWeight: 700 }}>Student</th>
+                      <th style={{ padding: '14px 18px', fontWeight: 700 }}>College / Course</th>
+                      <th style={{ padding: '14px 18px', fontWeight: 700 }}>Purpose</th>
+                      <th style={{ padding: '14px 18px', fontWeight: 700 }}>Amount</th>
+                      <th style={{ padding: '14px 18px', fontWeight: 700 }}>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payments.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
+                          No ₹200 Unity payments recorded yet. When users book a college/course or download a brochure, receipts appear here.
+                        </td>
+                      </tr>
+                    ) : (
+                      payments.map((pay, idx) => (
+                        <tr key={pay._id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div style={{ fontWeight: 800, color: '#4e12bb' }}>{pay.receiptNo}</div>
+                            <div style={{ fontSize: '11px', color: '#64748b' }}>{pay.paymentMethod || 'UPI'}</div>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div style={{ fontWeight: 700, color: '#0f172a' }}>{pay.studentName}</div>
+                            <div style={{ fontSize: '11.5px', color: '#64748b' }}>{pay.phone} {pay.email ? `• ${pay.email}` : ''}</div>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <div style={{ fontWeight: 600, color: '#0f172a' }}>{pay.collegeName || 'Unity University'}</div>
+                            {pay.programName && <div style={{ fontSize: '11.5px', color: '#64748b' }}>{pay.programName}</div>}
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <span style={{ backgroundColor: '#ede9fe', color: '#6d28d9', padding: '3px 9px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 700 }}>
+                              {pay.purpose === 'brochure_download' ? 'Brochure Download' : pay.purpose === 'course_booking' ? 'Course Booking' : pay.purpose === 'seat_booking' ? 'Seat Booking' : 'College Booking'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 18px' }}>
+                            <span style={{ backgroundColor: '#dcfce7', color: '#15803d', padding: '4px 10px', borderRadius: '9999px', fontSize: '12px', fontWeight: 800 }}>
+                              ₹{pay.amount || 200} Paid
+                            </span>
+                          </td>
+                          <td style={{ padding: '14px 18px', color: '#64748b', fontSize: '12px' }}>
+                            {pay.createdAt ? new Date(pay.createdAt).toLocaleString() : 'Recent'}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
 
       {/* ==================== ADD / EDIT COLLEGE MODAL ==================== */}
@@ -1399,7 +1567,7 @@ export default function AdminPanelPage({ onNavigateHome }) {
                     {editingCollege ? 'Edit College' : 'Add New College'}
                   </h3>
                   <p style={{ fontSize: '12.5px', color: '#64748b' }}>
-                    Enter college details to display across Apna Advantage portal
+                    Enter college details to display across Unity portal
                   </p>
                 </div>
               </div>
@@ -1543,29 +1711,159 @@ export default function AdminPanelPage({ onNavigateHome }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                    Logo Image URL (Optional)
+                    College Logo (Upload Pic or URL)
                   </label>
-                  <input
-                    type="url"
-                    placeholder="https://..."
-                    value={collegeForm.logo}
-                    onChange={(e) => setCollegeForm({ ...collegeForm, logo: e.target.value })}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '6px' }}>
+                    <input
+                      type="text"
+                      placeholder="https://... or /api/files/..."
+                      value={collegeForm.logo}
+                      onChange={(e) => setCollegeForm({ ...collegeForm, logo: e.target.value })}
+                      style={{ flex: 1, padding: '10px 12px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                    <label
+                      style={{
+                        backgroundColor: '#f1f5f9',
+                        color: '#334155',
+                        border: '1.2px solid #cbd5e1',
+                        padding: '0 12px',
+                        borderRadius: '10px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      <Upload size={14} />
+                      {uploadingField === 'logo' ? 'Uploading...' : 'Upload'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleFileUpload(f, 'logo', (uploaded) => setCollegeForm(prev => ({ ...prev, logo: uploaded.url })));
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {collegeForm.logo && (
+                    <img src={collegeForm.logo} alt="Logo preview" style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'cover', border: '1px solid #e2e8f0' }} />
+                  )}
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-                    Campus Cover Image URL (Optional)
+                    College Cover Pic (Upload Photo or URL)
                   </label>
-                  <input
-                    type="url"
-                    placeholder="https://..."
-                    value={collegeForm.image}
-                    onChange={(e) => setCollegeForm({ ...collegeForm, image: e.target.value })}
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
-                  />
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '6px' }}>
+                    <input
+                      type="text"
+                      placeholder="https://... or /api/files/..."
+                      value={collegeForm.image}
+                      onChange={(e) => setCollegeForm({ ...collegeForm, image: e.target.value })}
+                      style={{ flex: 1, padding: '10px 12px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '12.5px', boxSizing: 'border-box' }}
+                    />
+                    <label
+                      style={{
+                        backgroundColor: '#ede9fe',
+                        color: '#4e12bb',
+                        border: '1.2px solid #c4b5fd',
+                        padding: '0 12px',
+                        borderRadius: '10px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      <Image size={14} />
+                      {uploadingField === 'image' ? 'Uploading...' : 'Upload Pic'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleFileUpload(f, 'image', (uploaded) => setCollegeForm(prev => ({ ...prev, image: uploaded.url })));
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {collegeForm.image && (
+                    <img src={collegeForm.image} alt="Cover preview" style={{ width: '100%', height: '64px', borderRadius: '8px', objectFit: 'cover', border: '1px solid #e2e8f0' }} />
+                  )}
                 </div>
+              </div>
+
+              <div style={{ marginBottom: '16px', padding: '14px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                  College Brochure PDF (Unlocked on Website after ₹200 Unity Payment)
+                </label>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    placeholder="Upload PDF or paste brochure URL"
+                    value={collegeForm.brochureUrl}
+                    onChange={(e) => setCollegeForm({ ...collegeForm, brochureUrl: e.target.value })}
+                    style={{ flex: 1, padding: '10px 12px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '12.5px', backgroundColor: '#ffffff', boxSizing: 'border-box' }}
+                  />
+                  <label
+                    style={{
+                      backgroundColor: '#4e12bb',
+                      color: '#ffffff',
+                      padding: '10px 14px',
+                      borderRadius: '10px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    <FileText size={14} />
+                    {uploadingField === 'brochure' ? 'Uploading PDF...' : 'Upload Brochure PDF'}
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleFileUpload(f, 'brochure', (uploaded) => setCollegeForm(prev => ({
+                          ...prev,
+                          brochureUrl: uploaded.url,
+                          brochureName: uploaded.fileName
+                        })));
+                      }}
+                    />
+                  </label>
+                </div>
+                {collegeForm.brochureUrl && (
+                  <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#15803d', fontWeight: 700 }}>
+                    ✓ Brochure attached: {collegeForm.brochureName || collegeForm.brochureUrl}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                  College Overview / Highlights
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Key highlights, placement partners, scholarship info..."
+                  value={collegeForm.description}
+                  onChange={(e) => setCollegeForm({ ...collegeForm, description: e.target.value })}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontFamily: 'inherit' }}
+                />
               </div>
 
               {!editingCollege && (
@@ -1661,7 +1959,7 @@ export default function AdminPanelPage({ onNavigateHome }) {
                     {editingProgram ? 'Edit Course / Program' : 'Add New Course / Program'}
                   </h3>
                   <p style={{ fontSize: '12.5px', color: '#64748b' }}>
-                    Publish a degree or certification course to Apna Advantage catalog
+                    Publish a degree or certification course to Unity catalog
                   </p>
                 </div>
               </div>
@@ -1805,7 +2103,7 @@ export default function AdminPanelPage({ onNavigateHome }) {
                 </div>
               </div>
 
-              <div style={{ marginBottom: '24px' }}>
+              <div style={{ marginBottom: '16px' }}>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                   Specializations (comma-separated)
                 </label>
@@ -1815,6 +2113,70 @@ export default function AdminPanelPage({ onNavigateHome }) {
                   value={programForm.specializations}
                   onChange={(e) => setProgramForm({ ...programForm, specializations: e.target.value })}
                   style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '16px', padding: '12px 14px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                  Course Brochure PDF (Optional — uses College Brochure if blank)
+                </label>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    placeholder="Upload PDF or paste URL"
+                    value={programForm.brochureUrl}
+                    onChange={(e) => setProgramForm({ ...programForm, brochureUrl: e.target.value })}
+                    style={{ flex: 1, padding: '10px 12px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '12.5px', backgroundColor: '#ffffff', boxSizing: 'border-box' }}
+                  />
+                  <label
+                    style={{
+                      backgroundColor: '#7c3aed',
+                      color: '#ffffff',
+                      padding: '10px 14px',
+                      borderRadius: '10px',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    <FileText size={14} />
+                    {uploadingField === 'course-brochure' ? 'Uploading...' : 'Upload PDF'}
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleFileUpload(f, 'course-brochure', (uploaded) => setProgramForm(prev => ({
+                          ...prev,
+                          brochureUrl: uploaded.url,
+                          brochureName: uploaded.fileName
+                        })));
+                      }}
+                    />
+                  </label>
+                </div>
+                {programForm.brochureUrl && (
+                  <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#15803d', fontWeight: 700 }}>
+                    ✓ Brochure attached: {programForm.brochureName || programForm.brochureUrl}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ marginBottom: '24px' }}>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
+                  Course Details / Syllabus Highlights
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Eligibility, curriculum highlights, career outcomes..."
+                  value={programForm.description}
+                  onChange={(e) => setProgramForm({ ...programForm, description: e.target.value })}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.2px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box', fontFamily: 'inherit' }}
                 />
               </div>
 

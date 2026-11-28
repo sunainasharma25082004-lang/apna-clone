@@ -94,7 +94,7 @@ export default function TestimonialAndColumns({ onOpenCounselling, onOpenVideo, 
                 letterSpacing: '-0.02em'
               }}
             >
-              “Apna Advantage wasn’t just a milestone - it became the foundation of my career”
+              “Unity wasn’t just a milestone - it became the foundation of my career”
             </p>
 
             {/* 3 Metrics */}
@@ -182,7 +182,7 @@ export default function TestimonialAndColumns({ onOpenCounselling, onOpenVideo, 
               boxShadow: '0 20px 40px rgba(0,0,0,0.45)'
             }}
           >
-            {/* Top Apna Advantage Badge in Video */}
+            {/* Top Unity Badge in Video */}
             <div
               style={{
                 position: 'absolute',
@@ -193,8 +193,7 @@ export default function TestimonialAndColumns({ onOpenCounselling, onOpenVideo, 
                 gap: '6px'
               }}
             >
-              <span style={{ fontSize: '10px', fontWeight: 800, color: '#facc15' }}>apna</span>
-              <span style={{ fontSize: '12px', fontWeight: 900, color: '#ffffff' }}>advantage</span>
+              <span style={{ fontSize: '13px', fontWeight: 900, color: '#ffffff' }}>unity</span>
             </div>
 
             {/* Play Button Overlay */}
@@ -243,7 +242,7 @@ export default function TestimonialAndColumns({ onOpenCounselling, onOpenVideo, 
                 Sankaash Bharadwaj
               </div>
               <div style={{ fontSize: '9.5px', color: '#fbbf24', fontWeight: 600 }}>
-                Student - Apna Advantage
+                Student - Unity
               </div>
             </div>
           </div>

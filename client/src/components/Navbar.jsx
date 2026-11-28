@@ -164,24 +164,13 @@ export default function Navbar({
         >
           <span
             style={{
-              fontSize: '12px',
-              fontWeight: 800,
-              color: '#1e1b4b',
-              letterSpacing: '0.04em'
-            }}
-          >
-            apna
-          </span>
-          <span
-            style={{
-              fontSize: '25px',
+              fontSize: '26px',
               fontWeight: 900,
               color: '#4e12bb',
-              letterSpacing: '-0.03em',
-              marginTop: '1px'
+              letterSpacing: '-0.03em'
             }}
           >
-            advantage
+            unity
           </span>
         </a>
 

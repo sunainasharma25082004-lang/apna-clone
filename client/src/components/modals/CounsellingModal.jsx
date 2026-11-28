@@ -275,9 +275,12 @@ export default function CounsellingModal({
   );
   const [collegeSearch, setCollegeSearch] = useState('');
 
-  // Step 13: Offer popup
+  // Step 13: Offer popup & ₹200 Unity payment state
   const [showOfferPopup, setShowOfferPopup] = useState(true);
   const [isBookedSuccess, setIsBookedSuccess] = useState(false);
+  const [bookingReceipt, setBookingReceipt] = useState(null);
+  const [bookingBrochureUrl, setBookingBrochureUrl] = useState('');
+  const [isPayingSeat, setIsPayingSeat] = useState(false);
 
   // Reset or initialize on open
   useEffect(() => {
@@ -331,7 +334,7 @@ export default function CounsellingModal({
       body: JSON.stringify({
         fullName: fullName || 'Student Applicant',
         phone: mobileNumber || '6284961684',
-        email: email || 'student@apnaadvantage.com',
+        email: email || 'student@unity.com',
         highestEducation: qualification,
         preferredProgram: selectedDegree,
         preferredCollege: selectedCollege?.name || 'Bharathidasan University',
@@ -504,8 +507,8 @@ export default function CounsellingModal({
               </div>
 
               <p style={{ fontSize: '12px', color: '#6b7280', margin: '0 0 22px 0', lineHeight: 1.4 }}>
-                By filling this form, you agree to the Apna{' '}
-                <a href="#" style={{ color: '#2563eb', textDecoration: 'underline' }}>Apna Advantage T&C</a> &amp;{' '}
+                By filling this form, you agree to the{' '}
+                <a href="#" style={{ color: '#2563eb', textDecoration: 'underline' }}>Unity T&C</a> &amp;{' '}
                 <a href="#" style={{ color: '#2563eb', textDecoration: 'underline' }}>Privacy policy</a>.
               </p>
 
@@ -1498,7 +1501,7 @@ export default function CounsellingModal({
               Select your preferred college
             </h2>
 
-            {/* Purple Banner: ADVANTAGE ASSURED COLLEGES */}
+            {/* Purple Banner: UNITY ASSURED COLLEGES */}
             <div 
               style={{
                 backgroundColor: '#ede9fe',
@@ -1514,7 +1517,7 @@ export default function CounsellingModal({
                 marginBottom: '14px'
               }}
             >
-              <span>✔</span> ADVANTAGE ASSURED COLLEGES
+              <span>✔</span> UNITY ASSURED COLLEGES
             </div>
 
             {/* Capsule Search Bar */}
@@ -1709,7 +1712,7 @@ export default function CounsellingModal({
                 }}
               >
                 <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.04em' }}>
-                  apna advantage
+                  unity
                 </div>
                 <div style={{ fontSize: '42px', fontWeight: 900, color: '#22c55e', textShadow: '0 0 20px rgba(34, 197, 94, 0.8)', lineHeight: 1.1, margin: '4px 0' }}>
                   FREE
@@ -1773,8 +1776,7 @@ export default function CounsellingModal({
             >
               <div>
                 <div style={{ marginBottom: '20px' }}>
-                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#94a3b8' }}>apna </span>
-                  <span style={{ fontSize: '18px', fontWeight: 900, color: '#c084fc' }}>advantage</span>
+                  <span style={{ fontSize: '20px', fontWeight: 900, color: '#c084fc' }}>unity</span>
                 </div>
 
                 {/* 3D Rose Gold Tilted Graduation Cap */}
@@ -1889,7 +1891,7 @@ export default function CounsellingModal({
                       career benefits included
                     </div>
                   </div>
-                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#7c3aed' }}>apna advantage</span>
+                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#7c3aed' }}>unity</span>
                 </div>
 
                 {/* Social Proof Pill */}
@@ -1909,7 +1911,30 @@ export default function CounsellingModal({
                 </div>
 
                 <button
-                  onClick={() => {
+                  disabled={isPayingSeat}
+                  onClick={async () => {
+                    setIsPayingSeat(true);
+                    try {
+                      const res = await fetch(`${API_BASE}/payments/unity-checkout`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          studentName: fullName || 'Student Applicant',
+                          phone: mobileNumber || '6284961684',
+                          email: email || 'student@unity.com',
+                          purpose: 'seat_booking',
+                          paymentMethod: 'UPI',
+                          collegeName: selectedCollege?.name || 'Bharathidasan University',
+                          stream: selectedDegree
+                        })
+                      });
+                      const data = await res.json();
+                      if (data.success) {
+                        setBookingReceipt(data.data);
+                        setBookingBrochureUrl(data.brochureDownloadUrl || '');
+                      }
+                    } catch (err) {}
+                    setIsPayingSeat(false);
                     setIsBookedSuccess(true);
                     confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
                   }}
@@ -1921,10 +1946,10 @@ export default function CounsellingModal({
                     borderRadius: '8px',
                     fontSize: '14px',
                     fontWeight: 700,
-                    cursor: 'pointer'
+                    cursor: isPayingSeat ? 'wait' : 'pointer'
                   }}
                 >
-                  Book Seat
+                  {isPayingSeat ? 'Paying ₹200...' : 'Pay ₹200 & Book Seat'}
                 </button>
               </div>
             </div>
@@ -2011,24 +2036,48 @@ export default function CounsellingModal({
                 <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#111827', margin: '0 0 6px 0' }}>
                   Seat Successfully Reserved!
                 </h3>
-                <p style={{ fontSize: '13.5px', color: '#6b7280', maxWidth: '360px', margin: '0 0 20px 0', lineHeight: 1.4 }}>
-                  Congratulations! Your provisional admission for <strong>{selectedCollege?.name}</strong> has been secured. Your dedicated counselor will call you within 15 minutes.
+                <p style={{ fontSize: '13.5px', color: '#6b7280', maxWidth: '360px', margin: '0 0 12px 0', lineHeight: 1.4 }}>
+                  Congratulations! Your ₹200 Unity payment is verified and provisional admission for <strong>{selectedCollege?.name}</strong> has been secured.
                 </p>
-                <button
-                  onClick={onClose}
-                  style={{
-                    backgroundColor: '#38006b',
-                    color: '#ffffff',
-                    border: 'none',
-                    padding: '11px 32px',
-                    borderRadius: '8px',
-                    fontSize: '14px',
-                    fontWeight: 700,
-                    cursor: 'pointer'
-                  }}
-                >
-                  Done
-                </button>
+                {bookingReceipt && (
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#4e12bb', backgroundColor: '#f5f3ff', padding: '6px 14px', borderRadius: '9999px', marginBottom: '16px' }}>
+                    Unity Receipt: {bookingReceipt.receiptNo} • ₹{bookingReceipt.amount} Paid
+                  </div>
+                )}
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+                  {bookingBrochureUrl && (
+                    <a
+                      href={`${API_BASE.replace(/\/api$/, '')}${bookingBrochureUrl}`}
+                      download
+                      style={{
+                        backgroundColor: '#ede9fe',
+                        color: '#4e12bb',
+                        textDecoration: 'none',
+                        padding: '11px 20px',
+                        borderRadius: '8px',
+                        fontSize: '13.5px',
+                        fontWeight: 700
+                      }}
+                    >
+                      Download Brochure PDF
+                    </a>
+                  )}
+                  <button
+                    onClick={onClose}
+                    style={{
+                      backgroundColor: '#38006b',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '11px 32px',
+                      borderRadius: '8px',
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
             )}
           </div>

@@ -9,6 +9,8 @@ import { seedCounsellors, hiringPartners, preferredDegrees } from './data/seedDa
 import { College } from './models/College.js';
 import { Program } from './models/Program.js';
 import { CounsellingLead } from './models/CounsellingLead.js';
+import { UploadedFile } from './models/UploadedFile.js';
+import { BookingPayment } from './models/BookingPayment.js';
 import * as store from './data/storeManager.js';
 
 dotenv.config();
@@ -20,7 +22,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
 
 let isMongoConnected = false;
 const MONGODB_URI =
@@ -74,7 +76,7 @@ app.get('/api/health', (req, res) => {
   const stats = store.getStats();
   res.json({
     status: 'online',
-    appName: 'Apna Advantage Full-Stack Portal & Admin Suite',
+    appName: 'Unity Full-Stack Portal & Admin Suite',
     mongoConnected: isMongoConnected,
     storageEngine: isMongoConnected ? 'MongoDB + Persistent JSON Store' : 'Persistent File JSON Store',
     totalColleges: stats.totalColleges,
@@ -176,7 +178,8 @@ app.post('/api/colleges', async (req, res) => {
 
     if (isMongoConnected) {
       try {
-        await College.create(newCollege);
+        const { _id, ...mongoCollege } = newCollege;
+        await College.create(mongoCollege);
       } catch (mErr) {
         console.warn('Could not sync college to Mongo:', mErr.message);
       }
@@ -308,7 +311,8 @@ app.post('/api/programs', async (req, res) => {
 
     if (isMongoConnected) {
       try {
-        await Program.create(newProg);
+        const { _id, ...mongoProg } = newProg;
+        await Program.create(mongoProg);
       } catch (mErr) {
         console.warn('Could not sync program to Mongo:', mErr.message);
       }
@@ -369,6 +373,314 @@ app.delete('/api/programs/:id', async (req, res) => {
     }
 
     res.json({ success: true, message: 'Course deleted successfully.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// ==================== FILE UPLOAD & SERVING (COLLEGE PICS & BROCHURES) ====================
+
+// POST /api/upload (Admin Panel uploads college pic / logo / brochure PDF)
+app.post('/api/upload', async (req, res) => {
+  try {
+    const { fileName, mimeType, dataBase64, category } = req.body;
+    if (!dataBase64) {
+      return res.status(400).json({ success: false, message: 'No file data provided.' });
+    }
+
+    const allowedImage = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+    const allowedDoc = ['application/pdf'];
+    if (mimeType && !allowedImage.includes(mimeType) && !allowedDoc.includes(mimeType)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Only JPG, PNG, WEBP, SVG images or PDF brochures are supported.'
+      });
+    }
+
+    const saved = store.saveFile({
+      fileName: fileName || (mimeType === 'application/pdf' ? 'brochure.pdf' : 'image.png'),
+      mimeType: mimeType || 'application/octet-stream',
+      dataBase64,
+      category: category || (mimeType === 'application/pdf' ? 'brochure' : 'image')
+    });
+
+    if (isMongoConnected) {
+      try {
+        const cleanBase64 = dataBase64.includes(',') ? dataBase64.split(',')[1] : dataBase64;
+        await UploadedFile.create({
+          _id: saved._id,
+          fileName: saved.fileName,
+          mimeType: saved.mimeType,
+          size: saved.size,
+          category: saved.category,
+          dataBase64: cleanBase64
+        });
+      } catch (mErr) {
+        console.warn('Could not sync uploaded file to Mongo:', mErr.message);
+      }
+    }
+
+    res.status(201).json({
+      success: true,
+      message: 'File uploaded successfully!',
+      data: saved
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/files/:id (Serve uploaded college pics & brochures)
+app.get('/api/files/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    let file = store.getFileById(id);
+
+    if (!file && isMongoConnected) {
+      file = await UploadedFile.findById(id).lean();
+    }
+
+    if (!file || !file.dataBase64) {
+      return res.status(404).json({ success: false, message: 'File not found.' });
+    }
+
+    const buffer = Buffer.from(file.dataBase64, 'base64');
+    res.setHeader('Content-Type', file.mimeType || 'application/octet-stream');
+    res.setHeader('Content-Length', buffer.length);
+    if (req.query.download === '1') {
+      const safeName = (file.fileName || 'unity-file').replace(/[^a-zA-Z0-9._-]/g, '_');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    }
+    res.send(buffer);
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Build a clean, valid single-page PDF brochure when no custom PDF is uploaded
+function buildBrochurePdfBuffer({ college, program, payment }) {
+  const esc = (str) => String(str || '').replace(/[^\x20-\x7E]/g, ' ').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  const lines = [
+    'UNITY - OFFICIAL PROGRAM & UNIVERSITY BROCHURE',
+    '====================================================',
+    `University / College: ${college?.name || program?.collegeName || 'Unity Partner University'}`,
+    `Location: ${college?.location || 'India (100% Online)'}`,
+    `NAAC Accreditation: ${college?.naacGrade || 'A+'} | NIRF Rank: ${college?.nirfRank || 'Top Ranked'}`,
+    `Course / Program: ${program?.name || (college?.programs || ['MBA', 'BBA', 'BCA', 'MCA']).join(', ')}`,
+    `Fee Structure: ${program?.fee || college?.startingFee || 'Rs. 1,50,000'}`,
+    `Duration & Mode: ${program?.duration || college?.duration || '2-3 Years'} | ${program?.mode || college?.mode || '100% Online'}`,
+    `Approvals: ${(college?.approvals || ['UGC-DEB', 'AICTE']).join(', ')}`,
+    '----------------------------------------------------',
+    'UNITY VERIFIED PAYMENT RECEIPT',
+    `Receipt No: ${payment.receiptNo}`,
+    `Paid To: Unity | Amount Paid: Rs. ${payment.amount} (${payment.paymentMethod})`,
+    `Student: ${payment.studentName} | Phone: ${payment.phone}`,
+    `Date: ${new Date(payment.createdAt || Date.now()).toLocaleString('en-IN')}`,
+    '====================================================',
+    'Thank you for choosing Unity! Our counsellor will contact you shortly.'
+  ];
+
+  const textOps = ['BT', '/F1 12 Tf', '50 760 Td', '18 TL'];
+  lines.forEach((line, idx) => {
+    if (idx === 0) textOps.push(`(${esc(line)}) Tj`);
+    else textOps.push(`T* (${esc(line)}) Tj`);
+  });
+  textOps.push('ET');
+  const stream = textOps.join('\n');
+
+  const objects = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+    `4 0 obj\n<< /Length ${Buffer.byteLength(stream, 'utf8')} >>\nstream\n${stream}\nendstream\nendobj\n`,
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+  ];
+
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const obj of objects) {
+    offsets.push(Buffer.byteLength(pdf, 'utf8'));
+    pdf += obj;
+  }
+  const xrefOffset = Buffer.byteLength(pdf, 'utf8');
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  return Buffer.from(pdf, 'utf8');
+}
+
+// ==================== ₹200 UNITY PAYMENT, BOOKING & BROCHURE GATE ====================
+
+// POST /api/payments/unity-checkout
+app.post('/api/payments/unity-checkout', async (req, res) => {
+  try {
+    const {
+      studentName,
+      name,
+      fullName,
+      phone,
+      email,
+      purpose,
+      paymentMethod,
+      collegeName,
+      collegeSlug,
+      programId,
+      programName,
+      stream
+    } = req.body;
+
+    const finalName = (studentName || name || fullName || '').trim();
+    const finalPhone = (phone || '').trim();
+
+    if (!finalName || !finalPhone) {
+      return res.status(400).json({
+        success: false,
+        message: 'Student name and mobile number are required to pay ₹200 to Unity.'
+      });
+    }
+
+    const allColleges = store.getColleges();
+    const matchedCollege = allColleges.find(
+      c => (collegeSlug && c.slug === collegeSlug) || (collegeName && c.name.toLowerCase() === collegeName.toLowerCase())
+    );
+    const matchedProgram = programId ? store.getProgramById(programId) : null;
+
+    const resolvedCollegeName = matchedCollege?.name || matchedProgram?.collegeName || collegeName || 'Unity Partner University';
+    const resolvedCollegeSlug = matchedCollege?.slug || matchedProgram?.collegeSlug || collegeSlug || store.slugify(resolvedCollegeName);
+    const resolvedBrochureUrl = matchedProgram?.brochureUrl || matchedCollege?.brochureUrl || '';
+
+    const payment = store.createPaymentBooking({
+      purpose: purpose || 'college_booking',
+      paymentMethod: paymentMethod || 'UPI',
+      studentName: finalName,
+      phone: finalPhone,
+      email: email || `${finalPhone}@unity-student.com`,
+      collegeName: resolvedCollegeName,
+      collegeSlug: resolvedCollegeSlug,
+      programId: matchedProgram?._id || programId || '',
+      programName: matchedProgram?.name || programName || stream || '',
+      brochureUrl: resolvedBrochureUrl
+    });
+
+    // Also record as a paid booking lead so it appears in Leads Management
+    const leadPurposeLabel =
+      payment.purpose === 'brochure_download'
+        ? 'Brochure Download (₹200 Paid)'
+        : payment.purpose === 'course_booking'
+          ? 'Course Booking (₹200 Paid)'
+          : payment.purpose === 'seat_booking'
+            ? 'Seat Booking (₹200 Paid)'
+            : 'College Booking (₹200 Paid)';
+
+    const leadData = {
+      name: finalName,
+      email: payment.email,
+      phone: finalPhone,
+      preferredProgram: matchedProgram?.stream || stream || 'MBA',
+      preferredCollege: resolvedCollegeName,
+      notes: `${leadPurposeLabel} | Receipt: ${payment.receiptNo} | Method: ${payment.paymentMethod}`,
+      status: 'Paid ₹200'
+    };
+    store.addLead(leadData);
+
+    if (isMongoConnected) {
+      try {
+        const { _id, ...mongoPayment } = payment;
+        await BookingPayment.create(mongoPayment);
+        await CounsellingLead.create(leadData);
+      } catch (mErr) {
+        console.warn('Could not sync payment to Mongo:', mErr.message);
+      }
+    }
+
+    const brochureEndpoint = `/api/brochure/${encodeURIComponent(resolvedCollegeSlug)}?paymentId=${encodeURIComponent(payment._id)}${payment.programId ? `&programId=${encodeURIComponent(payment.programId)}` : ''}`;
+
+    res.status(201).json({
+      success: true,
+      message: '₹200 paid to Unity successfully! Booking / Brochure unlocked.',
+      data: payment,
+      brochureDownloadUrl: brochureEndpoint
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/payments (List all ₹200 Unity bookings/payments for Admin Panel)
+app.get('/api/payments', async (req, res) => {
+  try {
+    if (isMongoConnected) {
+      const payments = await BookingPayment.find().sort({ createdAt: -1 });
+      if (payments.length > 0) {
+        return res.json({ success: true, count: payments.length, data: payments });
+      }
+    }
+    const payments = store.getPayments();
+    res.json({ success: true, count: payments.length, data: payments });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// GET /api/brochure/:collegeSlug (Requires verified ₹200 Unity payment)
+app.get('/api/brochure/:collegeSlug', async (req, res) => {
+  try {
+    const { collegeSlug } = req.params;
+    const { paymentId, programId } = req.query;
+
+    if (!paymentId) {
+      return res.status(402).json({
+        success: false,
+        requiresPayment: true,
+        amount: 200,
+        message: 'Please pay ₹200 to Unity to unlock and download this brochure.'
+      });
+    }
+
+    let payment = store.getPaymentById(paymentId);
+    if (!payment && isMongoConnected) {
+      payment = await BookingPayment.findOne({ receiptNo: paymentId }).lean();
+    }
+
+    if (!payment || payment.status !== 'paid' || Number(payment.amount) < 200) {
+      return res.status(402).json({
+        success: false,
+        requiresPayment: true,
+        amount: 200,
+        message: 'Valid ₹200 Unity payment receipt is required to download this brochure.'
+      });
+    }
+
+    const college = store.getCollegeByIdOrSlug(collegeSlug);
+    const program = programId ? store.getProgramById(programId) : null;
+    const customBrochureUrl = program?.brochureUrl || college?.brochureUrl || '';
+
+    if (customBrochureUrl.startsWith('/api/files/')) {
+      const fileId = customBrochureUrl.replace('/api/files/', '').split('?')[0];
+      let file = store.getFileById(fileId);
+      if (!file && isMongoConnected) {
+        file = await UploadedFile.findById(fileId).lean();
+      }
+      if (file && file.dataBase64) {
+        const buf = Buffer.from(file.dataBase64, 'base64');
+        const safeName = (file.fileName || `${collegeSlug}-brochure.pdf`).replace(/[^a-zA-Z0-9._-]/g, '_');
+        res.setHeader('Content-Type', file.mimeType || 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+        return res.send(buf);
+      }
+    }
+
+    if (customBrochureUrl && /^https?:\/\//i.test(customBrochureUrl)) {
+      return res.redirect(customBrochureUrl);
+    }
+
+    const pdfBuffer = buildBrochurePdfBuffer({ college, program, payment });
+    const safeSlug = (collegeSlug || 'unity-brochure').replace(/[^a-zA-Z0-9._-]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeSlug}-unity-brochure.pdf"`);
+    res.send(pdfBuffer);
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -566,7 +878,7 @@ if (fs.existsSync(clientDistPath)) {
 
 if (!process.env.VERCEL) {
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Apna Advantage Server running on http://0.0.0.0:${PORT}`);
+    console.log(`🚀 Unity Server running on http://0.0.0.0:${PORT}`);
   });
 }
 

@@ -1,10 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   ArrowRight, ChevronLeft, ChevronRight, Plus, X, Star,
-  ShieldCheck, Calendar, Wallet, CheckCircle, TrendingUp, Sparkles, Building2
+  ShieldCheck, Calendar, Wallet, CheckCircle, TrendingUp, Sparkles, Building2, Download
 } from 'lucide-react';
+import { API_BASE } from '../config/api';
 
-const availableColleges = [
+const defaultColleges = [
   {
     id: 'amity',
     name: 'Amity University',
@@ -142,10 +143,39 @@ const availableColleges = [
   }
 ];
 
-export default function CompareCollegesPage({ onOpenCounselling, onNavigateHome }) {
+export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBooking, onNavigateHome }) {
+  const [availableColleges, setAvailableColleges] = useState(defaultColleges);
   // Selected colleges in the 3 comparison slots (null or college object)
   const [slotColleges, setSlotColleges] = useState([null, null, null]);
   const [activeSlotModalIndex, setActiveSlotModalIndex] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/colleges`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          const mapped = data.data.map(c => ({
+            id: c.slug || c._id,
+            slug: c.slug,
+            name: c.name,
+            shortName: c.shortName || c.name,
+            location: c.location || 'India',
+            state: c.location || 'India',
+            nirf: c.nirfRank || 50,
+            nirfRankText: c.nirfRank ? String(c.nirfRank) : (c.naacGrade || 'A+'),
+            fees: c.startingFee || '₹1,50,000',
+            feesNum: c.startingFeeNum || 150000,
+            rating: c.rating || 4.8,
+            placementRate: 88,
+            image: c.image,
+            logo: c.logo,
+            brochureUrl: c.brochureUrl || ''
+          }));
+          setAvailableColleges(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Filter for Popular Colleges section
   const [popularStream, setPopularStream] = useState('MBA');
@@ -521,6 +551,25 @@ export default function CompareCollegesPage({ onOpenCounselling, onNavigateHome 
                           <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>★ {college.rating}</div>
                         </div>
                       </div>
+
+                      {onOpenPaymentBooking && (
+                        <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+                          <button
+                            type="button"
+                            onClick={() => onOpenPaymentBooking({ purpose: 'college_booking', collegeName: college.name, collegeSlug: college.slug || college.id })}
+                            style={{ flex: 1, backgroundColor: '#4e12bb', color: '#ffffff', border: 'none', padding: '7px 10px', borderRadius: '8px', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer' }}
+                          >
+                            Book ₹200
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onOpenPaymentBooking({ purpose: 'brochure_download', collegeName: college.name, collegeSlug: college.slug || college.id })}
+                            style={{ flex: 1, backgroundColor: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', padding: '7px 10px', borderRadius: '8px', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
+                          >
+                            <Download size={12} /> Brochure ₹200
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     /* Empty Slot Card with "Add College ⊕" button (Screenshot 2) */

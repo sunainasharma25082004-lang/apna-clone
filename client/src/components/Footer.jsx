@@ -67,16 +67,15 @@ export default function Footer({ onOpenCounselling, onOpenCompare, onNavigatePar
             marginBottom: '70px'
           }}
         >
-          {/* Column 1: Apna Advantage & Bachelors */}
+          {/* Column 1: Unity & Bachelors */}
           <div>
             <div style={{ marginBottom: '32px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 800, color: '#facc15' }}>apna</div>
-              <div style={{ fontSize: '24px', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em', marginBottom: '24px' }}>
-                advantage
+              <div style={{ fontSize: '26px', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em', marginBottom: '24px' }}>
+                unity
               </div>
 
               <div style={{ fontSize: '12px', fontWeight: 800, color: '#e2e8f0', letterSpacing: '0.08em', marginBottom: '14px' }}>
-                APNA ADVANTAGE
+                UNITY
               </div>
               <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {['About Us', 'Contact Us', 'Compare Colleges', 'Online Degree Programs', 'Become a Partner', 'Blog'].map((link) => (
@@ -297,7 +296,7 @@ export default function Footer({ onOpenCounselling, onOpenCompare, onNavigatePar
           </div>
         </div>
 
-        {/* Huge Faded Watermark Text "advantage" */}
+        {/* Huge Faded Watermark Text "unity" */}
         <div
           style={{
             fontSize: 'clamp(50px, 12vw, 160px)',
@@ -310,7 +309,7 @@ export default function Footer({ onOpenCounselling, onOpenCompare, onNavigatePar
             pointerEvents: 'none'
           }}
         >
-          advantage
+          unity
         </div>
 
         {/* Bottom Legal Bar */}
@@ -329,12 +328,12 @@ export default function Footer({ onOpenCounselling, onOpenCompare, onNavigatePar
           }}
         >
           <div>
-            © 2026 Apna | All rights reserved
+            © 2026 Unity | All rights reserved
           </div>
 
           <div style={{ display: 'flex', gap: '24px' }}>
             <a href="#" style={{ color: '#94a3b8', textDecoration: 'none' }}>Privacy Policy</a>
-            <a href="#" style={{ color: '#94a3b8', textDecoration: 'none' }}>Apna Advantage T&C</a>
+            <a href="#" style={{ color: '#94a3b8', textDecoration: 'none' }}>Unity T&C</a>
           </div>
         </div>
       </div>

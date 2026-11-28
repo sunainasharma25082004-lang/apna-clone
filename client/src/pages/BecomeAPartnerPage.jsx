@@ -184,7 +184,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
     },
     {
       q: 'Is there any cost to join the program?',
-      a: 'No, joining the Apna Advantage Partner Program is completely free. There are no registration fees, monthly charges, or hidden costs.'
+      a: 'No, joining the Unity Partner Program is completely free. There are no registration fees, monthly charges, or hidden costs.'
     },
     {
       q: 'What kind of support do partners get?',
@@ -245,13 +245,10 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                 lineHeight: 1,
                 cursor: 'pointer'
               }}
-              title="Return to Apna Advantage Home"
+              title="Return to Unity Home"
             >
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#facc15', letterSpacing: '0.04em' }}>
-                apna
-              </span>
-              <span style={{ fontSize: '24px', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.03em' }}>
-                advantage
+              <span style={{ fontSize: '25px', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.03em' }}>
+                unity
               </span>
             </a>
           </div>
@@ -369,7 +366,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                   }}
                 >
                   <p style={{ fontSize: '13px', color: '#e2e8f0', marginBottom: '14px', lineHeight: 1.4 }}>
-                    Join the Apna Advantage Partner Program and start earning
+                    Join the Unity Partner Program and start earning
                   </p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <a
@@ -387,7 +384,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                       <Phone size={15} /> +91 9484952058
                     </a>
                     <a
-                      href="mailto:partners@apnaadvantage.com"
+                      href="mailto:partners@unity.com"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -397,7 +394,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                         fontSize: '13px'
                       }}
                     >
-                      <Mail size={15} color="#94a3b8" /> partners@apnaadvantage.com
+                      <Mail size={15} color="#94a3b8" /> partners@unity.com
                     </a>
                   </div>
                 </div>
@@ -484,7 +481,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
               marginBottom: '16px'
             }}
           >
-            Join the Apna Advantage
+            Join the Unity
             <span style={{ display: 'block' }}>Partner Program</span>
           </h1>
 
@@ -920,7 +917,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                   Congratulations!
                 </div>
                 <div style={{ fontSize: '12px', color: '#475569' }}>
-                  You are an Apna Advantage Partner. Start earning!
+                  You are a Unity Partner. Start earning!
                 </div>
               </div>
             </div>
@@ -1499,7 +1496,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                 Who is a good fit ?
               </h2>
               <p style={{ fontSize: '16px', color: '#475569', lineHeight: 1.6, marginBottom: '32px' }}>
-                The Apna Advantage partner program is perfect for <strong>creators, influencers, consultants, agencies, institutions, and career partners</strong> to earn commissions by referring students or driving admissions.
+                The Unity partner program is perfect for <strong>creators, influencers, consultants, agencies, institutions, and career partners</strong> to earn commissions by referring students or driving admissions.
               </p>
 
               <button
@@ -1774,7 +1771,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                 rating: 5
               },
               {
-                text: "I can genuinely help students find the right courses while building my practice. The quality of education counsellor and support system at Apna Advantage makes all the difference. It feels great to make a real impact.",
+                text: "I can genuinely help students find the right courses while building my practice. The quality of education counsellor and support system at Unity makes all the difference. It feels great to make a real impact.",
                 earnings: '₹ 1.8L',
                 time: 'in 4 months',
                 name: 'Divya Patel',
@@ -1921,7 +1918,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           {/* Left Text */}
           <div style={{ position: 'relative', zIndex: 2, maxWidth: '580px' }}>
             <div style={{ fontSize: '11px', fontWeight: 800, color: '#facc15', letterSpacing: '0.1em', marginBottom: '8px' }}>
-              apna advantage
+              unity
             </div>
             <h3 style={{ fontSize: '32px', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
               Partnership Program
@@ -2013,9 +2010,8 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
             {/* Left Brand & Social */}
             <div>
               <div style={{ marginBottom: '20px' }}>
-                <div style={{ fontSize: '11px', fontWeight: 800, color: '#facc15' }}>apna</div>
-                <div style={{ fontSize: '24px', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em' }}>
-                  advantage
+                <div style={{ fontSize: '25px', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em' }}>
+                  unity
                 </div>
               </div>
 
@@ -2112,7 +2108,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
               color: '#94a3b8'
             }}
           >
-            <div>© 2022 Apna | All rights reserved.</div>
+            <div>© 2026 Unity | All rights reserved.</div>
             <div style={{ display: 'flex', gap: '20px' }}>
               <span>Privacy Policy</span>
               <span>Terms & Conditions</span>
@@ -2132,7 +2128,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
               marginTop: '20px'
             }}
           >
-            apnaadvantage
+            unity
           </div>
         </div>
       </footer>
@@ -2157,8 +2153,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
             <div style={{ padding: '40px 36px', backgroundColor: '#ffffff', position: 'relative' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                 <div>
-                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#1e1b4b' }}>apna </span>
-                  <span style={{ fontSize: '18px', fontWeight: 900, color: '#4e12bb' }}>advantage</span>
+                  <span style={{ fontSize: '20px', fontWeight: 900, color: '#4e12bb' }}>unity</span>
                 </div>
                 <button
                   onClick={() => setIsLoginModalOpen(false)}
@@ -2307,7 +2302,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                   Join as {partnerFormData.partnerType}
                 </h3>
                 <p style={{ fontSize: '12.5px', color: '#64748b' }}>
-                  Start earning high payouts by partnering with Apna Advantage
+                  Start earning high payouts by partnering with Unity
                 </p>
               </div>
               <button

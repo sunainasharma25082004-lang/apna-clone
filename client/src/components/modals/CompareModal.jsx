@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, Star, ShieldCheck, Award, Banknote, Clock, ArrowRight } from 'lucide-react';
+import { X, Check, Star, ShieldCheck, Award, Banknote, Clock, ArrowRight, Download } from 'lucide-react';
 import { API_BASE } from '../../config/api';
 
-export default function CompareModal({ isOpen, onClose, onSelectForCounselling }) {
+export default function CompareModal({ isOpen, onClose, onSelectForCounselling, onOpenPaymentBooking }) {
   const [colleges, setColleges] = useState([]);
   const [selectedSlugs, setSelectedSlugs] = useState([
     'lovely-professional-university',
@@ -62,7 +62,7 @@ export default function CompareModal({ isOpen, onClose, onSelectForCounselling }
         >
           <div>
             <div style={{ fontSize: '11px', fontWeight: 800, color: '#4e12bb', letterSpacing: '0.08em' }}>
-              APNA ADVANTAGE COLLEGE COMPARATOR
+              UNITY COLLEGE COMPARATOR
             </div>
             <h3 style={{ fontSize: '22px', fontWeight: 800, color: '#0f172a' }}>
               Side-by-Side University Comparison
@@ -201,16 +201,47 @@ export default function CompareModal({ isOpen, onClose, onSelectForCounselling }
                 <td style={{ padding: '20px 16px' }} />
                 {comparedColleges.map(c => (
                   <td key={c.slug} style={{ padding: '20px 16px', textAlign: 'center' }}>
-                    <button
-                      onClick={() => {
-                        onClose();
-                        onSelectForCounselling('MBA', c.name);
-                      }}
-                      className="btn-primary"
-                      style={{ padding: '10px 20px', fontSize: '12.5px', width: '100%' }}
-                    >
-                      Enquire for this college →
-                    </button>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <button
+                        onClick={() => {
+                          onClose();
+                          if (onOpenPaymentBooking) {
+                            onOpenPaymentBooking({ purpose: 'college_booking', collegeName: c.name, collegeSlug: c.slug });
+                          } else {
+                            onSelectForCounselling('MBA', c.name);
+                          }
+                        }}
+                        className="btn-primary"
+                        style={{ padding: '10px 16px', fontSize: '12.5px', width: '100%' }}
+                      >
+                        Book College (₹200) →
+                      </button>
+                      {onOpenPaymentBooking && (
+                        <button
+                          onClick={() => {
+                            onClose();
+                            onOpenPaymentBooking({ purpose: 'brochure_download', collegeName: c.name, collegeSlug: c.slug });
+                          }}
+                          style={{
+                            padding: '8px 14px',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            width: '100%',
+                            borderRadius: '9999px',
+                            border: '1px solid #cbd5e1',
+                            backgroundColor: '#f8fafc',
+                            color: '#334155',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '5px'
+                          }}
+                        >
+                          <Download size={13} /> Brochure (₹200)
+                        </button>
+                      )}
+                    </div>
                   </td>
                 ))}
               </tr>

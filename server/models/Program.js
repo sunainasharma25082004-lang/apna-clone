@@ -14,7 +14,11 @@ const programSchema = new mongoose.Schema(
     duration: { type: String, default: '3 Years' },
     mode: { type: String, default: '100% Online' },
     rating: { type: Number, default: 4.8 },
-    recruiterRank: { type: Number }
+    recruiterRank: { type: Number },
+    specializations: [{ type: String }],
+    brochureUrl: { type: String },
+    brochureName: { type: String },
+    description: { type: String }
   },
   { timestamps: true }
 );

@@ -1,7 +1,8 @@
-import React, { useRef } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { API_BASE } from '../config/api';
 
-const globalUniversities = [
+const fallbackGlobalUniversities = [
   { name: 'GLA University', image: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400&auto=format&fit=crop&q=80', badge: 'NAAC A+' },
   { name: 'Liverpool Business School', image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&auto=format&fit=crop&q=80', badge: 'UK Degree' },
   { name: 'Yenepoya University Online', image: 'https://images.unsplash.com/photo-1564981797816-1043664bf78d?w=400&auto=format&fit=crop&q=80', badge: 'NAAC A+' },
@@ -20,8 +21,26 @@ const globalUniversities = [
   { name: 'O.P. Jindal Global University', image: 'https://images.unsplash.com/photo-1506146332389-18140dc7b2fb?w=400&auto=format&fit=crop&q=80', badge: 'QS #1' }
 ];
 
-export default function GloballyRecognised({ onOpenCounselling }) {
+export default function GloballyRecognised({ onOpenCounselling, onOpenPaymentBooking }) {
   const scrollRef = useRef(null);
+  const [universities, setUniversities] = useState(fallbackGlobalUniversities);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/colleges`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          const mapped = data.data.map(col => ({
+            name: col.name,
+            slug: col.slug,
+            image: col.image,
+            badge: col.nirfRank ? `NIRF #${col.nirfRank}` : (col.naacGrade ? `NAAC ${col.naacGrade}` : 'UGC Approved')
+          }));
+          setUniversities(mapped);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const scroll = (direction) => {
     if (scrollRef.current) {
@@ -116,10 +135,14 @@ export default function GloballyRecognised({ onOpenCounselling }) {
             scrollSnapType: 'x mandatory'
           }}
         >
-          {globalUniversities.map((item, index) => (
+          {universities.map((item, index) => (
             <div
-              key={index}
-              onClick={() => onOpenCounselling(null, item.name)}
+              key={item.slug || index}
+              onClick={() =>
+                onOpenPaymentBooking
+                  ? onOpenPaymentBooking({ purpose: 'college_booking', collegeName: item.name, collegeSlug: item.slug })
+                  : onOpenCounselling(null, item.name)
+              }
               className="hover-lift"
               style={{
                 flex: '0 0 170px',
@@ -177,46 +200,83 @@ export default function GloballyRecognised({ onOpenCounselling }) {
                 }}
               />
 
-              {/* Text & Button at Bottom */}
+              {/* Text & Action Buttons at Bottom */}
               <div
                 style={{
                   position: 'absolute',
                   bottom: 0,
                   left: 0,
                   right: 0,
-                  padding: '14px 12px',
-                  zIndex: 2,
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  justifyContent: 'space-between'
+                  padding: '12px',
+                  zIndex: 2
                 }}
               >
                 <div
                   style={{
                     color: '#ffffff',
-                    fontSize: '11px',
+                    fontSize: '11.5px',
                     fontWeight: 700,
                     lineHeight: 1.25,
-                    maxWidth: '105px'
+                    marginBottom: '8px'
                   }}
                 >
                   {item.name}
                 </div>
 
-                <div
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '50%',
-                    backgroundColor: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
-                    flexShrink: 0
-                  }}
-                >
-                  <ArrowRight size={13} color="#0f172a" />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
+                  {onOpenPaymentBooking && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenPaymentBooking({ purpose: 'brochure_download', collegeName: item.name, collegeSlug: item.slug });
+                      }}
+                      title="Download Brochure (₹200)"
+                      style={{
+                        backgroundColor: 'rgba(255,255,255,0.2)',
+                        color: '#ffffff',
+                        border: '1px solid rgba(255,255,255,0.35)',
+                        padding: '4px 7px',
+                        borderRadius: '9999px',
+                        fontSize: '9.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px'
+                      }}
+                    >
+                      <Download size={10} /> Brochure
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onOpenPaymentBooking) {
+                        onOpenPaymentBooking({ purpose: 'college_booking', collegeName: item.name, collegeSlug: item.slug });
+                      } else {
+                        onOpenCounselling(null, item.name);
+                      }
+                    }}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      color: '#0f172a',
+                      border: 'none',
+                      padding: '4px 8px',
+                      borderRadius: '9999px',
+                      fontSize: '9.5px',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '3px',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.25)'
+                    }}
+                  >
+                    Book ₹200 <ArrowRight size={10} />
+                  </button>
                 </div>
               </div>
             </div>

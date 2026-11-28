@@ -73,7 +73,7 @@ export default function EligibilityModal({ isOpen, onClose, onOpenCounselling })
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               <span style={{ fontSize: '11px', fontWeight: 800, color: '#16a34a', letterSpacing: '0.06em' }}>
-                APNA ADVANTAGE SCHOLARSHIP PORTAL
+                UNITY SCHOLARSHIP PORTAL
               </span>
             </div>
             <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#0f172a' }}>

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, GraduationCap, Star, Award, FileText, BookOpen, Banknote } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, GraduationCap, Star, Award, FileText, BookOpen, Banknote, Download } from 'lucide-react';
 import { API_BASE } from '../config/api';
 
-export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare }) {
+export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare, onOpenPaymentBooking }) {
   const [activeTab, setActiveTab] = useState('Bachelors');
   const [activeStream, setActiveStream] = useState('BBA');
   const [programs, setPrograms] = useState([]);
@@ -293,8 +293,19 @@ export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare }) {
           >
             {currentCards.map((program, idx) => (
               <div
-                key={program.id || idx}
-                onClick={() => onOpenCounselling(program.stream, program.collegeName)}
+                key={program._id || program.id || idx}
+                onClick={() =>
+                  onOpenPaymentBooking
+                    ? onOpenPaymentBooking({
+                        purpose: 'course_booking',
+                        collegeName: program.collegeName,
+                        collegeSlug: program.collegeSlug,
+                        programId: program._id,
+                        programName: program.name,
+                        stream: program.stream
+                      })
+                    : onOpenCounselling(program.stream, program.collegeName)
+                }
                 className="hover-lift"
                 style={{
                   borderRadius: '20px',
@@ -390,21 +401,77 @@ export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare }) {
                     </div>
                   </div>
 
-                  {/* White circular arrow button in bottom right corner */}
-                  <div
-                    style={{
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '50%',
-                      backgroundColor: '#ffffff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-                      flexShrink: 0
-                    }}
-                  >
-                    <ArrowRight size={18} color="#0f172a" />
+                  {/* Action buttons: Book Course (₹200) & Download Brochure (₹200) */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                    {onOpenPaymentBooking && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenPaymentBooking({
+                            purpose: 'brochure_download',
+                            collegeName: program.collegeName,
+                            collegeSlug: program.collegeSlug,
+                            programId: program._id,
+                            programName: program.name,
+                            stream: program.stream
+                          });
+                        }}
+                        title="Download Brochure (Pay ₹200 to Unity)"
+                        style={{
+                          backgroundColor: 'rgba(255,255,255,0.16)',
+                          backdropFilter: 'blur(6px)',
+                          color: '#ffffff',
+                          border: '1px solid rgba(255,255,255,0.35)',
+                          padding: '7px 10px',
+                          borderRadius: '9999px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        <Download size={12} /> Brochure ₹200
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onOpenPaymentBooking) {
+                          onOpenPaymentBooking({
+                            purpose: 'course_booking',
+                            collegeName: program.collegeName,
+                            collegeSlug: program.collegeSlug,
+                            programId: program._id,
+                            programName: program.name,
+                            stream: program.stream
+                          });
+                        } else {
+                          onOpenCounselling(program.stream, program.collegeName);
+                        }
+                      }}
+                      title="Book Course (Pay ₹200 to Unity)"
+                      style={{
+                        backgroundColor: '#ffffff',
+                        color: '#2e1065',
+                        border: 'none',
+                        padding: '7px 12px',
+                        borderRadius: '9999px',
+                        fontSize: '11.5px',
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
+                      }}
+                    >
+                      Book ₹200 <ArrowRight size={13} />
+                    </button>
                   </div>
                 </div>
               </div>
