@@ -16,6 +16,7 @@ import Footer from './components/Footer';
 import CompareCollegesPage from './pages/CompareCollegesPage';
 import BecomeAPartnerPage from './pages/BecomeAPartnerPage';
 import AdminPanelPage from './pages/AdminPanelPage';
+import CollegeDetailPage from './pages/CollegeDetailPage';
 
 import CounsellingModal from './components/modals/CounsellingModal';
 import CompareModal from './components/modals/CompareModal';
@@ -28,7 +29,16 @@ export default function App() {
     if (window.location.hash === '#admin') return 'admin';
     if (window.location.hash === '#partner') return 'partner';
     if (window.location.hash === '#compare') return 'compare';
+    if (window.location.hash.startsWith('#college/')) return 'college';
     return 'home';
+  });
+
+  const [collegeDetailContext, setCollegeDetailContext] = useState(() => {
+    if (window.location.hash.startsWith('#college/')) {
+      const slug = decodeURIComponent(window.location.hash.replace('#college/', '').split('?')[0]);
+      return { slug, collegeName: slug, programId: '', stream: '' };
+    }
+    return { slug: '', collegeName: '', programId: '', stream: '' };
   });
 
   const [isCounsellingOpen, setIsCounsellingOpen] = useState(false);
@@ -75,6 +85,16 @@ export default function App() {
       } else if (window.location.hash === '#compare') {
         setCurrentPage('compare');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (window.location.hash.startsWith('#college/')) {
+        const slug = decodeURIComponent(window.location.hash.replace('#college/', '').split('?')[0]);
+        setCollegeDetailContext(prev => ({
+          slug,
+          collegeName: prev.slug === slug && prev.collegeName ? prev.collegeName : slug,
+          programId: prev.slug === slug ? prev.programId : '',
+          stream: prev.slug === slug ? prev.stream : ''
+        }));
+        setCurrentPage('college');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         setCurrentPage('home');
       }
@@ -82,6 +102,26 @@ export default function App() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  const navigateToCollegeDetail = ({ slug = '', collegeName = '', programId = '', stream = '' } = {}) => {
+    const resolvedSlug =
+      slug ||
+      (collegeName || 'lovely-professional-university')
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w-]+/g, '')
+        .replace(/--+/g, '-');
+    setCollegeDetailContext({
+      slug: resolvedSlug,
+      collegeName: collegeName || resolvedSlug,
+      programId,
+      stream
+    });
+    window.location.hash = `#college/${encodeURIComponent(resolvedSlug)}`;
+    setCurrentPage('college');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const navigateToAdmin = () => {
     window.location.hash = '#admin';
@@ -163,6 +203,7 @@ export default function App() {
             onSelectProgram={(level, stream) => {
               handleOpenCounselling(stream);
             }}
+            onSelectCollege={navigateToCollegeDetail}
           />
 
           <main style={{ flex: 1 }}>
@@ -171,6 +212,16 @@ export default function App() {
                 onOpenCounselling={handleOpenCounselling}
                 onOpenPaymentBooking={handleOpenPaymentBooking}
                 onNavigateHome={navigateToHome}
+              />
+            ) : currentPage === 'college' ? (
+              <CollegeDetailPage
+                collegeSlug={collegeDetailContext.slug}
+                collegeName={collegeDetailContext.collegeName}
+                initialProgramId={collegeDetailContext.programId}
+                initialStream={collegeDetailContext.stream}
+                onNavigateHome={navigateToHome}
+                onOpenCounselling={handleOpenCounselling}
+                onOpenPaymentBooking={handleOpenPaymentBooking}
               />
             ) : (
               <>
@@ -198,6 +249,7 @@ export default function App() {
                   onOpenCounselling={handleOpenCounselling}
                   onOpenCompare={navigateToCompare}
                   onOpenPaymentBooking={handleOpenPaymentBooking}
+                  onSelectCollege={navigateToCollegeDetail}
                 />
 
                 {/* 6. Testimonial Cyber Banner & 4 Category Columns (Image 5) */}
@@ -205,7 +257,7 @@ export default function App() {
                   onOpenCounselling={handleOpenCounselling}
                   onOpenVideo={() => setIsVideoOpen(true)}
                   onSelectCollege={(slug) => {
-                    handleOpenPaymentBooking({ purpose: 'college_booking', collegeName: slug, collegeSlug: slug });
+                    navigateToCollegeDetail({ slug });
                   }}
                 />
 
@@ -213,6 +265,7 @@ export default function App() {
                 <GloballyRecognised
                   onOpenCounselling={handleOpenCounselling}
                   onOpenPaymentBooking={handleOpenPaymentBooking}
+                  onSelectCollege={navigateToCollegeDetail}
                 />
 
                 {/* 8. Online Degrees Preferred by Recruiters 3D Podiums (Image 7) */}
@@ -238,6 +291,7 @@ export default function App() {
                 <UniversityComparison
                   onOpenCompare={navigateToCompare}
                   onOpenPaymentBooking={handleOpenPaymentBooking}
+                  onSelectCollege={navigateToCollegeDetail}
                 />
 
                 {/* 12. Education that Drives Outcomes 3 Outcome Cards (Image 12) */}
@@ -254,6 +308,7 @@ export default function App() {
             onOpenCounselling={handleOpenCounselling}
             onOpenCompare={navigateToCompare}
             onNavigatePartner={navigateToPartner}
+            onSelectCollege={navigateToCollegeDetail}
           />
         </>
       )}

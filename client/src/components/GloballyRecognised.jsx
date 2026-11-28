@@ -21,7 +21,7 @@ const fallbackGlobalUniversities = [
   { name: 'O.P. Jindal Global University', image: 'https://images.unsplash.com/photo-1506146332389-18140dc7b2fb?w=400&auto=format&fit=crop&q=80', badge: 'QS #1' }
 ];
 
-export default function GloballyRecognised({ onOpenCounselling, onOpenPaymentBooking }) {
+export default function GloballyRecognised({ onOpenCounselling, onOpenPaymentBooking, onSelectCollege }) {
   const scrollRef = useRef(null);
   const [universities, setUniversities] = useState(fallbackGlobalUniversities);
 
@@ -139,9 +139,11 @@ export default function GloballyRecognised({ onOpenCounselling, onOpenPaymentBoo
             <div
               key={item.slug || index}
               onClick={() =>
-                onOpenPaymentBooking
-                  ? onOpenPaymentBooking({ purpose: 'college_booking', collegeName: item.name, collegeSlug: item.slug })
-                  : onOpenCounselling(null, item.name)
+                onSelectCollege
+                  ? onSelectCollege({ slug: item.slug, collegeName: item.name })
+                  : onOpenPaymentBooking
+                    ? onOpenPaymentBooking({ purpose: 'college_booking', collegeName: item.name, collegeSlug: item.slug })
+                    : onOpenCounselling(null, item.name)
               }
               className="hover-lift"
               style={{

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, GraduationCap, Star, Award, FileText, BookOpen, Banknote, Download } from 'lucide-react';
 import { API_BASE } from '../config/api';
 
-export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare, onOpenPaymentBooking }) {
+export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare, onOpenPaymentBooking, onSelectCollege }) {
   const [activeTab, setActiveTab] = useState('Bachelors');
   const [activeStream, setActiveStream] = useState('BBA');
   const [programs, setPrograms] = useState([]);
@@ -295,16 +295,23 @@ export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare, onOp
               <div
                 key={program._id || program.id || idx}
                 onClick={() =>
-                  onOpenPaymentBooking
-                    ? onOpenPaymentBooking({
-                        purpose: 'course_booking',
+                  onSelectCollege
+                    ? onSelectCollege({
+                        slug: program.collegeSlug,
                         collegeName: program.collegeName,
-                        collegeSlug: program.collegeSlug,
                         programId: program._id,
-                        programName: program.name,
                         stream: program.stream
                       })
-                    : onOpenCounselling(program.stream, program.collegeName)
+                    : onOpenPaymentBooking
+                      ? onOpenPaymentBooking({
+                          purpose: 'course_booking',
+                          collegeName: program.collegeName,
+                          collegeSlug: program.collegeSlug,
+                          programId: program._id,
+                          programName: program.name,
+                          stream: program.stream
+                        })
+                      : onOpenCounselling(program.stream, program.collegeName)
                 }
                 className="hover-lift"
                 style={{

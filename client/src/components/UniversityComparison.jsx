@@ -53,7 +53,7 @@ const fallbackCompareUniversities = [
   }
 ];
 
-export default function UniversityComparison({ onOpenCompare, onOpenPaymentBooking }) {
+export default function UniversityComparison({ onOpenCompare, onOpenPaymentBooking, onSelectCollege }) {
   const scrollRef = useRef(null);
   const [universities, setUniversities] = useState(fallbackCompareUniversities);
 
@@ -194,7 +194,11 @@ export default function UniversityComparison({ onOpenCompare, onOpenPaymentBooki
           {universities.map((college, idx) => (
             <div
               key={college.slug || idx}
-              onClick={onOpenCompare}
+              onClick={() =>
+                onSelectCollege
+                  ? onSelectCollege({ slug: college.slug, collegeName: college.name })
+                  : onOpenCompare()
+              }
               className="hover-lift"
               style={{
                 flex: '0 0 250px',

@@ -140,7 +140,12 @@ export function getColleges({ category, stream, search } = {}) {
 
 export function getCollegeByIdOrSlug(idOrSlug) {
   const store = readStore();
-  return store.colleges.find(c => c._id === idOrSlug || c.slug === idOrSlug);
+  if (!idOrSlug) return null;
+  const q = idOrSlug.toString().trim().toLowerCase();
+  const qSlug = slugify(q);
+  return store.colleges.find(
+    c => c._id === idOrSlug || c.slug === idOrSlug || c.slug === qSlug || (c.name && c.name.toLowerCase() === q)
+  );
 }
 
 export function addCollege(collegeData) {

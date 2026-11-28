@@ -11,7 +11,8 @@ export default function Navbar({
   onOpenCounselling, 
   onOpenCompare, 
   onSelectProgram, 
-  onExplorePrograms 
+  onExplorePrograms,
+  onSelectCollege
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
@@ -261,7 +262,16 @@ export default function Navbar({
                     key={idx}
                     onClick={() => {
                       setIsSearchOpen(false);
-                      onOpenCounselling(item.stream, item.collegeName);
+                      if (onSelectCollege) {
+                        onSelectCollege({
+                          slug: item.collegeSlug,
+                          collegeName: item.collegeName,
+                          programId: item._id,
+                          stream: item.stream
+                        });
+                      } else {
+                        onOpenCounselling(item.stream, item.collegeName);
+                      }
                     }}
                     style={{
                       display: 'flex',

@@ -24,7 +24,7 @@ const YoutubeIcon = () => (
   </svg>
 );
 
-export default function Footer({ onOpenCounselling, onOpenCompare, onNavigatePartner }) {
+export default function Footer({ onOpenCounselling, onOpenCompare, onNavigatePartner, onSelectCollege }) {
   return (
     <footer
       style={{
@@ -134,6 +134,12 @@ export default function Footer({ onOpenCounselling, onOpenCompare, onNavigatePar
                   <li key={link}>
                     <a
                       href="#programs"
+                      onClick={(e) => {
+                        if (link !== 'View more' && onSelectCollege) {
+                          e.preventDefault();
+                          onSelectCollege({ collegeName: link });
+                        }
+                      }}
                       style={{ textDecoration: 'none', color: '#94a3b8', fontSize: '13px', transition: 'color 0.2s' }}
                       onMouseEnter={(e) => e.currentTarget.style.color = '#ffffff'}
                       onMouseLeave={(e) => e.currentTarget.style.color = '#94a3b8'}
