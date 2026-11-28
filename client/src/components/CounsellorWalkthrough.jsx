@@ -58,7 +58,10 @@ export default function CounsellorWalkthrough({ onOpenCounselling, onOpenEligibi
               backgroundColor: '#e2e8f0',
               padding: '4px',
               borderRadius: '9999px',
-              gap: '4px'
+              gap: '4px',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              maxWidth: '100%'
             }}
           >
             <button
@@ -108,7 +111,7 @@ export default function CounsellorWalkthrough({ onOpenCounselling, onOpenEligibi
             }}
           >
             {/* Left Column with giant "1" */}
-            <div style={{ flex: '1 1 480px', position: 'relative' }}>
+            <div style={{ flex: '1 1 280px', position: 'relative' }}>
               <div
                 style={{
                   fontSize: 'clamp(90px, 11vw, 150px)',
@@ -177,8 +180,9 @@ export default function CounsellorWalkthrough({ onOpenCounselling, onOpenEligibi
 
             {/* Right Card with live counsellor video cards (Matching Image 9) */}
             <div
+              className="walkthrough-card"
               style={{
-                flex: '1 1 540px',
+                flex: '1 1 300px',
                 backgroundColor: '#f1f5f9',
                 borderRadius: '36px',
                 padding: '40px 30px',
@@ -202,6 +206,7 @@ export default function CounsellorWalkthrough({ onOpenCounselling, onOpenEligibi
               />
 
               <div
+                className="mobile-stack-2"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: '1fr 1fr',
@@ -390,7 +395,7 @@ export default function CounsellorWalkthrough({ onOpenCounselling, onOpenEligibi
             }}
           >
             {/* Left Column with giant "2" */}
-            <div style={{ flex: '1 1 480px', position: 'relative' }}>
+            <div style={{ flex: '1 1 280px', position: 'relative' }}>
               <div
                 style={{
                   fontSize: 'clamp(90px, 11vw, 150px)',
@@ -459,8 +464,9 @@ export default function CounsellorWalkthrough({ onOpenCounselling, onOpenEligibi
 
             {/* Right Card (Roadmap Visualizer Matching Image 10) */}
             <div
+              className="walkthrough-card"
               style={{
-                flex: '1 1 540px',
+                flex: '1 1 300px',
                 backgroundColor: '#f8fafc',
                 borderRadius: '36px',
                 padding: '40px',

@@ -89,8 +89,8 @@ export default function EducationOutcomes({ onOpenCounselling, onOpenEligibility
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '28px'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+            gap: '24px'
           }}
         >
           {cards.map((card) => (

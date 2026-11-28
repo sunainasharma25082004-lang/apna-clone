@@ -283,3 +283,164 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #9d78d6;
 }
+
+/* ==================== MOBILE RESPONSIVE SYSTEM (320px - 1024px) ==================== */
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+}
+
+.mobile-nav-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #f5f3ff;
+  border: 1.2px solid #ddd6fe;
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  color: #4e12bb;
+  flex-shrink: 0;
+}
+
+.mobile-drawer {
+  display: none;
+}
+
+.mobile-partner-chips {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .desktop-nav {
+    display: none !important;
+  }
+
+  .mobile-nav-btn {
+    display: inline-flex !important;
+  }
+
+  .mobile-drawer {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-modal-split {
+    grid-template-columns: 1fr !important;
+  }
+
+  .mobile-bento-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .mobile-bento-grid > * {
+    grid-column: 1 / -1 !important;
+  }
+
+  .mobile-college-grid-5 {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .hiring-bubble {
+    display: none !important;
+  }
+
+  .mobile-partner-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+    position: relative;
+    z-index: 5;
+  }
+
+  .hiring-banner-section {
+    height: auto !important;
+    min-height: 400px;
+    padding: 56px 16px !important;
+  }
+
+  .partner-coin-badge {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar-inner {
+    padding: 0 14px !important;
+    gap: 10px !important;
+  }
+
+  .navbar-search {
+    flex: 1 1 auto !important;
+    min-width: 0;
+  }
+
+  .navbar-search-dropdown {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    top: 66px !important;
+  }
+
+  .mobile-stack-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .mobile-stack-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .mobile-college-grid-5 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .candidate-banner-section {
+    padding: 14px !important;
+  }
+
+  .candidate-banner-box {
+    height: 300px !important;
+    border-radius: 22px !important;
+    padding: 0 16px 28px 16px !important;
+  }
+
+  .walkthrough-card {
+    padding: 20px 16px !important;
+    border-radius: 22px !important;
+  }
+
+  .modal-backdrop {
+    padding: 10px !important;
+  }
+
+  .modal-content {
+    border-radius: 20px !important;
+    max-height: 92vh !important;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline-purple,
+  .btn-frosted {
+    padding: 11px 20px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navbar-search-input-wrap {
+    padding: 7px 12px !important;
+  }
+
+  .mobile-college-grid-5 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}

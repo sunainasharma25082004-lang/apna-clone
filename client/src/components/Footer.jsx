@@ -62,9 +62,9 @@ export default function Footer({ onOpenCounselling, onOpenCompare, onNavigatePar
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '40px',
-            marginBottom: '70px'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+            gap: '32px',
+            marginBottom: '60px'
           }}
         >
           {/* Column 1: Unity & Bachelors */}

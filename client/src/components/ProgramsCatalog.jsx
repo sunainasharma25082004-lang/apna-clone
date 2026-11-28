@@ -286,8 +286,8 @@ export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare, onOp
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))',
-              gap: '24px',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))',
+              gap: '20px',
               marginBottom: '32px'
             }}
           >
@@ -360,11 +360,13 @@ export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare, onOp
                     bottom: 0,
                     left: 0,
                     right: 0,
-                    padding: '18px 20px',
+                    padding: '16px',
                     zIndex: 2,
                     display: 'flex',
                     alignItems: 'flex-end',
-                    justifyContent: 'space-between'
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '10px'
                   }}
                 >
                   <div>

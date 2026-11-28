@@ -33,6 +33,7 @@ const bubbleLogos = [
 export default function HiringPartnersBanner({ onOpenCounselling, onExplorePrograms }) {
   return (
     <section
+      className="hiring-banner-section"
       style={{
         width: '100%',
         position: 'relative',
@@ -113,11 +114,35 @@ export default function HiringPartnersBanner({ onOpenCounselling, onExploreProgr
         </button>
       </div>
 
-      {/* Floating 3D Bubbles with Logo Badges */}
+      {/* Mobile Hiring Partner Chips (shown below CTA when floating bubbles hide on mobile) */}
+      <div className="mobile-partner-chips">
+        {['Google', 'Amazon', 'TCS', 'Flipkart', 'Zomato', 'Infosys', 'Reliance', 'Paytm'].map((brand) => (
+          <button
+            key={brand}
+            type="button"
+            onClick={() => onOpenCounselling(null, `Placement with ${brand}`)}
+            style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.92)',
+              color: '#0f172a',
+              border: 'none',
+              padding: '6px 12px',
+              borderRadius: '9999px',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)'
+            }}
+          >
+            {brand}
+          </button>
+        ))}
+      </div>
+
+      {/* Floating 3D Bubbles with Logo Badges (Desktop/Tablet) */}
       {bubbleLogos.map((bubble, i) => (
         <div
           key={i}
-          className="hover-lift"
+          className="hover-lift hiring-bubble"
           style={{
             position: 'absolute',
             top: bubble.top,

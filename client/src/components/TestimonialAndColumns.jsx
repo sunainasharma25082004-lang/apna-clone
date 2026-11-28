@@ -83,7 +83,7 @@ export default function TestimonialAndColumns({ onOpenCounselling, onOpenVideo, 
           }}
         >
           {/* Left Text & Stats */}
-          <div style={{ flex: '1 1 540px' }}>
+          <div style={{ flex: '1 1 280px' }}>
             <p
               style={{
                 fontSize: 'clamp(22px, 3.2vw, 34px)',
@@ -169,7 +169,9 @@ export default function TestimonialAndColumns({ onOpenCounselling, onOpenVideo, 
             onClick={onOpenVideo}
             className="hover-lift"
             style={{
-              flex: '0 1 440px',
+              flex: '1 1 280px',
+              maxWidth: '460px',
+              width: '100%',
               height: '240px',
               borderRadius: '24px',
               overflow: 'hidden',
@@ -254,7 +256,7 @@ export default function TestimonialAndColumns({ onOpenCounselling, onOpenVideo, 
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
             gap: '20px'
           }}
         >

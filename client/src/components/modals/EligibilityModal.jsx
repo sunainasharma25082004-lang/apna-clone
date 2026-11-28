@@ -108,7 +108,7 @@ export default function EligibilityModal({ isOpen, onClose, onOpenCounselling })
                 What is your highest educational qualification?
               </h4>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '28px' }}>
+              <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '28px' }}>
                 {['12th Standard Passed', 'Diploma / Polytechnic', 'Graduation / Bachelor Degree', 'Post Graduation / Master Degree'].map((opt) => (
                   <button
                     key={opt}
@@ -147,7 +147,7 @@ export default function EligibilityModal({ isOpen, onClose, onOpenCounselling })
                 How much total work experience do you have?
               </h4>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '28px' }}>
+              <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '28px' }}>
                 {['Fresher (0 years)', '1 - 3 Years', '3 - 5 Years', '5+ Years (Executive)'].map((opt) => (
                   <button
                     key={opt}

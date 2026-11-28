@@ -668,7 +668,7 @@ export default function CounsellingModal({
             </p>
 
             {/* 3 columns x 2 rows grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '28px' }}>
+            <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '28px' }}>
               {[
                 { title: 'Getting my dream job', icon: <SvgIcons.Briefcase3D /> },
                 { title: 'Earning a better salary', icon: <SvgIcons.CoinJar3D /> },
@@ -976,7 +976,7 @@ export default function CounsellingModal({
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+            <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
               <button
                 onClick={() => {
                   setIsNotWorking(true);
@@ -1097,7 +1097,7 @@ export default function CounsellingModal({
               Select one role you are interested in
             </p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '18px' }}>
+            <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '18px' }}>
               {roleGroups.map((role) => {
                 const isSelected = dreamRole === role.name;
                 return (
@@ -1186,7 +1186,7 @@ export default function CounsellingModal({
               </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+            <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
               <button
                 onClick={() => setStep(9)}
                 style={{
@@ -1353,7 +1353,7 @@ export default function CounsellingModal({
               {/* Masters */}
               <div style={{ marginBottom: '16px' }}>
                 <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#4b5563', marginBottom: '8px' }}>Masters</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   
                   {/* Online MBA */}
                   <div
@@ -1427,7 +1427,7 @@ export default function CounsellingModal({
               {/* Bachelors */}
               <div>
                 <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#4b5563', marginBottom: '8px' }}>Bachelors</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                   {['Online BBA', 'Online BCA', 'Online B.Com', 'Online BA', 'Other'].map((deg) => {
                     const isSelected = selectedDegree === deg;
                     return (
@@ -1540,8 +1540,9 @@ export default function CounsellingModal({
               />
             </div>
 
-            {/* 15 College Cards (5 columns x 3 rows) */}
+            {/* 15 College Cards (5 columns x 3 rows on desktop, 2-3 cols on mobile) */}
             <div 
+              className="mobile-college-grid-5"
               style={{ 
                 display: 'grid', 
                 gridTemplateColumns: 'repeat(5, 1fr)', 
@@ -1602,7 +1603,7 @@ export default function CounsellingModal({
               <span>🎓</span> Your degree includes free career benefits worth ₹14,376
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <button
                 onClick={() => setStep(12)}
                 style={{
@@ -1761,7 +1762,7 @@ export default function CounsellingModal({
         {/* STEP 13: BOOK YOUR SEAT & POPUP (Matching 13.png) */}
         {/* ========================================================= */}
         {step === 13 && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr', minHeight: '520px', position: 'relative' }}>
+          <div className="mobile-modal-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr', minHeight: '520px', position: 'relative' }}>
             
             {/* Left Dark Column */}
             <div 

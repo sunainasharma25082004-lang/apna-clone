@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, ChevronRight, X, ArrowRight } from 'lucide-react';
+import { Search, ChevronRight, X, ArrowRight, Menu } from 'lucide-react';
 import { API_BASE } from '../config/api';
 
 export default function Navbar({ 
@@ -19,6 +19,7 @@ export default function Navbar({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('MASTERS');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const searchRef = useRef(null);
   const megaMenuRef = useRef(null);
@@ -137,6 +138,7 @@ export default function Navbar({
       }}
     >
       <div
+        className="navbar-inner"
         style={{
           maxWidth: '1360px',
           margin: '0 auto',
@@ -177,12 +179,15 @@ export default function Navbar({
         {/* Center Search Bar */}
         <div
           ref={searchRef}
+          className="navbar-search"
           style={{
             position: 'relative',
-            flex: '0 1 360px'
+            flex: '0 1 360px',
+            minWidth: 0
           }}
         >
           <div
+            className="navbar-search-input-wrap"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -232,6 +237,7 @@ export default function Navbar({
           {/* Search Dropdown */}
           {isSearchOpen && (
             <div
+              className="navbar-search-dropdown"
               style={{
                 position: 'absolute',
                 top: 'calc(100% + 8px)',
@@ -291,15 +297,8 @@ export default function Navbar({
           )}
         </div>
 
-        {/* Right Navigation Links */}
-        <nav
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '24px',
-            position: 'relative'
-          }}
-        >
+        {/* Right Navigation Links (Desktop) */}
+        <nav className="desktop-nav">
           <button
             onClick={() => onOpenCounselling()}
             style={{
@@ -451,7 +450,104 @@ export default function Navbar({
             ADMIN PANEL
           </button>
         </nav>
+
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          className="mobile-nav-btn"
+          onClick={() => setIsMobileMenuOpen(prev => !prev)}
+          aria-label="Toggle navigation menu"
+        >
+          {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {isMobileMenuOpen && (
+        <div
+          className="mobile-drawer"
+          style={{
+            backgroundColor: '#ffffff',
+            borderTop: '1px solid #f1f5f9',
+            padding: '14px 16px 20px 16px',
+            boxShadow: '0 14px 28px rgba(0, 0, 0, 0.1)'
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                onOpenCounselling();
+              }}
+              style={{ textAlign: 'left', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px', fontSize: '13px', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}
+            >
+              FREE COUNSELLING
+            </button>
+
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                if (currentPage !== 'home' && onNavigateHome) {
+                  onNavigateHome();
+                  setTimeout(() => { if (onExplorePrograms) onExplorePrograms(); }, 150);
+                } else if (onExplorePrograms) {
+                  onExplorePrograms();
+                }
+              }}
+              style={{ textAlign: 'left', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px', fontSize: '13px', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}
+            >
+              ONLINE PROGRAMS
+            </button>
+
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                if (onNavigateCompare) onNavigateCompare();
+                else if (onOpenCompare) onOpenCompare();
+              }}
+              style={{ textAlign: 'left', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px', fontSize: '13px', fontWeight: 700, color: currentPage === 'compare' ? '#4e12bb' : '#1e293b', cursor: 'pointer' }}
+            >
+              COMPARE COLLEGES
+            </button>
+
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                if (onNavigatePartner) onNavigatePartner();
+                else if (onOpenCounselling) onOpenCounselling(null, null, true);
+              }}
+              style={{ textAlign: 'left', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 14px', fontSize: '13px', fontWeight: 700, color: currentPage === 'partner' ? '#4e12bb' : '#1e293b', cursor: 'pointer' }}
+            >
+              BECOME A PARTNER
+            </button>
+
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                if (onNavigateAdmin) onNavigateAdmin();
+                else window.location.hash = '#admin';
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                backgroundColor: '#4e12bb',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '12px 14px',
+                fontSize: '13px',
+                fontWeight: 800,
+                cursor: 'pointer'
+              }}
+            >
+              <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10b981' }} />
+              ADMIN PANEL
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* MEGA DROPDOWN MENU (Exact design from user screenshot) */}
       {isMegaMenuOpen && (

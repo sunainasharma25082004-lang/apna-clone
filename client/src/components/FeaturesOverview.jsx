@@ -203,11 +203,9 @@ export default function FeaturesOverview({ onOpenCounselling, onOpenCompare, onO
           ref={scrollContainerRef}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
             gap: '24px',
-            overflowX: 'auto',
-            paddingBottom: '10px',
-            scrollbarWidth: 'none'
+            paddingBottom: '10px'
           }}
         >
           {cards.map((card) => (

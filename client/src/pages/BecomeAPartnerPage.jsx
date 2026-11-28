@@ -254,7 +254,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           </div>
 
           {/* Navigation Links */}
-          <nav style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+          <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
             <button
               onClick={() => scrollToSection('why-partner')}
               style={{
@@ -403,17 +403,17 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           </nav>
 
           {/* Right Action Buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <button
               onClick={() => setIsLoginModalOpen(true)}
               style={{
                 background: 'none',
                 border: 'none',
                 color: '#ffffff',
-                fontSize: '13.5px',
+                fontSize: '13px',
                 fontWeight: 700,
                 cursor: 'pointer',
-                padding: '8px 12px'
+                padding: '8px 10px'
               }}
             >
               Log In
@@ -425,9 +425,9 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                 backgroundColor: '#facc15',
                 color: '#0f172a',
                 border: 'none',
-                padding: '10px 22px',
+                padding: '9px 16px',
                 borderRadius: '9999px',
-                fontSize: '13px',
+                fontSize: '12.5px',
                 fontWeight: 800,
                 cursor: 'pointer',
                 boxShadow: '0 4px 14px rgba(250, 204, 21, 0.35)',
@@ -701,6 +701,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
 
             {/* Left 3D Gold Coins stack with Rupee Symbol */}
             <div
+              className="partner-coin-badge"
               style={{
                 position: 'absolute',
                 left: '-40px',
@@ -807,6 +808,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           </h2>
 
           <div
+            className="mobile-bento-grid"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(12, 1fr)',
@@ -1266,8 +1268,8 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-              gap: '32px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))',
+              gap: '24px',
               marginBottom: '40px'
             }}
           >
@@ -1485,8 +1487,8 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-              gap: '60px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))',
+              gap: '36px',
               alignItems: 'center'
             }}
           >
@@ -1594,8 +1596,8 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '28px',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
+              gap: '24px',
               marginBottom: '50px'
             }}
           >
@@ -1741,7 +1743,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))',
               gap: '24px'
             }}
           >
@@ -2138,7 +2140,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
       {isLoginModalOpen && (
         <div className="modal-backdrop" onClick={() => setIsLoginModalOpen(false)}>
           <div
-            className="modal-content"
+            className="modal-content mobile-modal-split"
             onClick={(e) => e.stopPropagation()}
             style={{
               maxWidth: '820px',
@@ -2348,7 +2350,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+                <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                       Mobile Number *
@@ -2392,7 +2394,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+                <div className="mobile-stack-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
                       Partnership Type

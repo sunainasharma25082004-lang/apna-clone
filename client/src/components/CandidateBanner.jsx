@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 export default function CandidateBanner({ onOpenEligibility }) {
   return (
     <section
+      className="candidate-banner-section"
       style={{
         width: '100%',
         padding: '24px',
@@ -11,6 +12,7 @@ export default function CandidateBanner({ onOpenEligibility }) {
       }}
     >
       <div
+        className="candidate-banner-box"
         style={{
           maxWidth: '1360px',
           margin: '0 auto',
@@ -25,7 +27,7 @@ export default function CandidateBanner({ onOpenEligibility }) {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          paddingBottom: '50px',
+          padding: '0 20px 50px 20px',
           boxShadow: '0 12px 36px rgba(0, 0, 0, 0.08)'
         }}
       >

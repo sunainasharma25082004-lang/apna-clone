@@ -465,7 +465,7 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
               gap: '20px',
               marginBottom: '36px'
             }}
@@ -824,11 +824,9 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
           ref={popularCardsScrollRef}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '24px',
-            overflowX: 'auto',
-            paddingBottom: '8px',
-            scrollbarWidth: 'none'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))',
+            gap: '20px',
+            paddingBottom: '8px'
           }}
         >
           {popularPairs.map((pair, idx) => (
@@ -1285,11 +1283,9 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
           ref={nirfCardsScrollRef}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '24px',
-            overflowX: 'auto',
-            paddingBottom: '8px',
-            scrollbarWidth: 'none'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+            gap: '20px',
+            paddingBottom: '8px'
           }}
         >
           {availableColleges.slice(0, 4).map((col) => (

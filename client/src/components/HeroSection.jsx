@@ -50,7 +50,8 @@ export default function HeroSection({ onOpenCounselling, onExplorePrograms }) {
           top: 0,
           left: '50%',
           transform: 'translateX(-50%)',
-          width: '1200px',
+          width: '100%',
+          maxWidth: '1200px',
           height: '420px',
           backgroundImage: `
             linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
@@ -63,19 +64,19 @@ export default function HeroSection({ onOpenCounselling, onExplorePrograms }) {
         }}
       />
 
-      <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '0 20px', position: 'relative', zIndex: 2 }}>
+      <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '0 16px', position: 'relative', zIndex: 2 }}>
         {/* Top Laurel Badge */}
         <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '12px',
-            fontSize: '13px',
+            gap: '10px',
+            fontSize: 'clamp(10.5px, 2.5vw, 13px)',
             fontWeight: 800,
-            letterSpacing: '0.18em',
+            letterSpacing: '0.16em',
             textTransform: 'uppercase',
             color: '#1e293b',
-            marginBottom: '20px'
+            marginBottom: '18px'
           }}
         >
           <span style={{ fontSize: '18px', color: '#64748b' }}>⛓</span>
@@ -87,12 +88,12 @@ export default function HeroSection({ onOpenCounselling, onExplorePrograms }) {
         <h1
           className="font-serif"
           style={{
-            fontSize: 'clamp(44px, 6.5vw, 76px)',
+            fontSize: 'clamp(32px, 6.5vw, 76px)',
             fontWeight: 500,
             color: '#09090b',
             letterSpacing: '-0.02em',
             lineHeight: 1.1,
-            marginBottom: '36px'
+            marginBottom: '32px'
           }}
         >
           Your career deserves
