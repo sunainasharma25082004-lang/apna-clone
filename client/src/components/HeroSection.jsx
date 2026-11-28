@@ -18,6 +18,7 @@ const universityLogos = [
 export default function HeroSection({ onOpenCounselling, onExplorePrograms }) {
   return (
     <section
+      className="hero-section"
       style={{
         position: 'relative',
         backgroundColor: '#ffffff',
@@ -113,6 +114,7 @@ export default function HeroSection({ onOpenCounselling, onExplorePrograms }) {
 
         {/* Call to Action Buttons */}
         <div
+          className="hero-cta-row"
           style={{
             display: 'flex',
             alignItems: 'center',

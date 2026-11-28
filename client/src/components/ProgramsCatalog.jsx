@@ -297,20 +297,20 @@ export default function ProgramsCatalog({ onOpenCounselling, onOpenCompare, onOp
                 onClick={() =>
                   onSelectCollege
                     ? onSelectCollege({
-                        slug: program.collegeSlug,
-                        collegeName: program.collegeName,
-                        programId: program._id,
-                        stream: program.stream
-                      })
+                      slug: program.collegeSlug,
+                      collegeName: program.collegeName,
+                      programId: program._id,
+                      stream: program.stream
+                    })
                     : onOpenPaymentBooking
                       ? onOpenPaymentBooking({
-                          purpose: 'course_booking',
-                          collegeName: program.collegeName,
-                          collegeSlug: program.collegeSlug,
-                          programId: program._id,
-                          programName: program.name,
-                          stream: program.stream
-                        })
+                        purpose: 'course_booking',
+                        collegeName: program.collegeName,
+                        collegeSlug: program.collegeSlug,
+                        programId: program._id,
+                        programName: program.name,
+                        stream: program.stream
+                      })
                       : onOpenCounselling(program.stream, program.collegeName)
                 }
                 className="hover-lift"

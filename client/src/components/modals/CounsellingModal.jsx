@@ -955,7 +955,7 @@ export default function CounsellingModal({
               Enter your current salary
             </p>
 
-            <div style={{ position: 'relative', marginBottom: '180px' }}>
+            <div className="counselling-salary-input" style={{ position: 'relative', marginBottom: '180px' }}>
               <input
                 type="number"
                 placeholder="₹  5,000 (minimum)"
@@ -1028,7 +1028,7 @@ export default function CounsellingModal({
               Enter your dream salary
             </p>
 
-            <div style={{ position: 'relative', marginBottom: '160px' }}>
+            <div className="counselling-salary-input" style={{ position: 'relative', marginBottom: '160px' }}>
               <input
                 type="number"
                 placeholder="₹  25,200 (minimum)"
@@ -1644,6 +1644,7 @@ export default function CounsellingModal({
         {/* ========================================================= */}
         {step === 12 && (
           <div 
+            className="counselling-step-card"
             style={{
               minHeight: '520px',
               backgroundImage: 'url(https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1200&auto=format&fit=crop&q=80)',
@@ -1762,7 +1763,7 @@ export default function CounsellingModal({
         {/* STEP 13: BOOK YOUR SEAT & POPUP (Matching 13.png) */}
         {/* ========================================================= */}
         {step === 13 && (
-          <div className="mobile-modal-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr', minHeight: '520px', position: 'relative' }}>
+          <div className="mobile-modal-split counselling-step-card" style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr', minHeight: '520px', position: 'relative' }}>
             
             {/* Left Dark Column */}
             <div 

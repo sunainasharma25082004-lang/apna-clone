@@ -177,7 +177,7 @@ export default function App() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', width: '100%', overflowX: 'clip', display: 'flex', flexDirection: 'column' }}>
       {currentPage === 'admin' ? (
         <AdminPanelPage
           onNavigateHome={navigateToHome}
@@ -206,7 +206,7 @@ export default function App() {
             onSelectCollege={navigateToCollegeDetail}
           />
 
-          <main style={{ flex: 1 }}>
+          <main style={{ flex: 1, minWidth: 0, width: '100%' }}>
             {currentPage === 'compare' ? (
               <CompareCollegesPage
                 onOpenCounselling={handleOpenCounselling}

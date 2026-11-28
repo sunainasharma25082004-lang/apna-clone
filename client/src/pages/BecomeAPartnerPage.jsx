@@ -535,6 +535,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           >
             {/* White Tablet Frame */}
             <div
+              className="partner-tablet-frame"
               style={{
                 backgroundColor: '#ffffff',
                 borderRadius: '32px 32px 0 0',
@@ -557,6 +558,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
 
               {/* Mint Green Card Header */}
               <div
+                className="partner-earnings-card"
                 style={{
                   backgroundColor: '#bbf7d0',
                   borderRadius: '20px',
@@ -564,6 +566,8 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '14px',
                   marginBottom: '28px'
                 }}
               >
@@ -1902,6 +1906,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
       {/* 11. MAX EARNINGS BANNER (Matching 00:43, 00:45 in video) */}
       <section style={{ maxWidth: '1240px', margin: '0 auto 80px auto', padding: '0 24px' }}>
         <div
+          className="partner-dark-banner"
           style={{
             backgroundColor: '#0c0714',
             borderRadius: '28px',
@@ -1911,6 +1916,8 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '28px',
             boxShadow: '0 20px 45px rgba(0, 0, 0, 0.25)'
           }}
         >
@@ -1918,7 +1925,7 @@ export default function BecomeAPartnerPage({ onNavigateHome, onOpenCounselling }
           <div className="cyber-grid" />
 
           {/* Left Text */}
-          <div style={{ position: 'relative', zIndex: 2, maxWidth: '580px' }}>
+          <div style={{ position: 'relative', zIndex: 2, maxWidth: '580px', flex: '1 1 240px' }}>
             <div style={{ fontSize: '11px', fontWeight: 800, color: '#facc15', letterSpacing: '0.1em', marginBottom: '8px' }}>
               unity
             </div>

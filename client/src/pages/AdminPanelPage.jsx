@@ -935,7 +935,9 @@ export default function AdminPanelPage({ onNavigateHome }) {
                     border: '1.2px solid #cbd5e1',
                     borderRadius: '10px',
                     padding: '8px 14px',
-                    width: '260px'
+                    width: '100%',
+                    maxWidth: '260px',
+                    flex: '1 1 200px'
                   }}
                 >
                   <Search size={16} color="#64748b" style={{ marginRight: '8px' }} />
@@ -1170,7 +1172,9 @@ export default function AdminPanelPage({ onNavigateHome }) {
                     border: '1.2px solid #cbd5e1',
                     borderRadius: '10px',
                     padding: '8px 14px',
-                    width: '260px'
+                    width: '100%',
+                    maxWidth: '260px',
+                    flex: '1 1 200px'
                   }}
                 >
                   <Search size={16} color="#64748b" style={{ marginRight: '8px' }} />

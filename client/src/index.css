@@ -391,18 +391,76 @@ body {
   .navbar-inner {
     padding: 0 14px !important;
     gap: 10px !important;
+    flex-wrap: wrap !important;
   }
 
   .navbar-search {
-    flex: 1 1 auto !important;
+    order: 3;
+    flex: 1 0 100% !important;
+    max-width: 100% !important;
     min-width: 0;
   }
 
   .navbar-search-dropdown {
-    position: fixed !important;
-    left: 12px !important;
-    right: 12px !important;
-    top: 66px !important;
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: calc(100% + 6px) !important;
+  }
+
+  .college-subnav-wrap {
+    position: relative !important;
+    top: 0 !important;
+  }
+
+  .compare-hero-section {
+    padding-top: 32px !important;
+    padding-bottom: 70px !important;
+  }
+
+  .compare-temple-box {
+    height: 240px !important;
+  }
+
+  .compare-slots-section {
+    margin-top: -36px !important;
+    padding: 0 12px !important;
+  }
+
+  .compare-slots-card {
+    padding: 20px 14px !important;
+    border-radius: 20px !important;
+  }
+
+  .compare-dark-banner,
+  .partner-dark-banner {
+    padding: 28px 20px !important;
+    border-radius: 20px !important;
+  }
+
+  .partner-tablet-frame {
+    padding: 18px 14px 28px 14px !important;
+    border-radius: 22px 22px 0 0 !important;
+  }
+
+  .partner-earnings-card {
+    padding: 18px 16px !important;
+  }
+
+  .hero-section {
+    padding-top: 36px !important;
+  }
+
+  .hero-cta-row {
+    margin-bottom: 42px !important;
+  }
+
+  .counselling-step-card {
+    min-height: auto !important;
+  }
+
+  .counselling-salary-input {
+    margin-bottom: 36px !important;
   }
 
   .mobile-stack-2 {

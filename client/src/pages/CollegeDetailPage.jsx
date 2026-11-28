@@ -188,6 +188,7 @@ export default function CollegeDetailPage({
     <div style={{ backgroundColor: '#f8fafc', minHeight: '100vh', paddingBottom: '64px' }}>
       {/* Sub-Navigation Strip (Matching screenshot top bar) */}
       <div
+        className="college-subnav-wrap"
         style={{
           backgroundColor: '#ffffff',
           borderBottom: '1px solid #e2e8f0',

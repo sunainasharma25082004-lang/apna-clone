@@ -254,6 +254,7 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
 
       {/* SECTION 1: HERO (Matching Screenshot 1) */}
       <section
+        className="compare-hero-section"
         style={{
           position: 'relative',
           paddingTop: '60px',
@@ -281,15 +282,15 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
           }}
         >
           {/* Left Title & Laurel Badge */}
-          <div style={{ flex: '1 1 540px' }}>
+          <div style={{ flex: '1 1 280px' }}>
             <div
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '10px',
-                fontSize: '13px',
+                fontSize: 'clamp(10.5px, 2.5vw, 13px)',
                 fontWeight: 800,
-                letterSpacing: '0.18em',
+                letterSpacing: '0.16em',
                 color: '#1e293b',
                 marginBottom: '20px'
               }}
@@ -302,7 +303,7 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
             <h1
               className="font-serif"
               style={{
-                fontSize: 'clamp(44px, 5.8vw, 76px)',
+                fontSize: 'clamp(30px, 5.8vw, 76px)',
                 fontWeight: 500,
                 color: '#09090b',
                 lineHeight: 1.1,
@@ -326,8 +327,9 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
 
           {/* Right Classical Temple Illustration with 3D Circular Pins (Screenshot 1) */}
           <div
+            className="compare-temple-box"
             style={{
-              flex: '1 1 560px',
+              flex: '1 1 280px',
               height: '380px',
               position: 'relative',
               borderRadius: '24px',
@@ -451,8 +453,9 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
       </section>
 
       {/* SECTION 2: 3 COMPARISON SLOTS & QUICK ADD (Matching Screenshot 2) */}
-      <section style={{ maxWidth: '1360px', margin: '-75px auto 60px auto', padding: '0 24px', position: 'relative', zIndex: 10 }}>
+      <section className="compare-slots-section" style={{ maxWidth: '1360px', margin: '-75px auto 60px auto', padding: '0 24px', position: 'relative', zIndex: 10 }}>
         <div
+          className="compare-slots-card"
           style={{
             backgroundColor: '#ffffff',
             borderRadius: '28px',
@@ -723,9 +726,7 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
                       fontSize: '12px',
                       fontWeight: 700,
                       color: '#0f172a',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
+                      lineHeight: 1.3
                     }}
                   >
                     {col.name}
@@ -963,6 +964,7 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
       {/* SECTION 4: DARK BANNER "Compare and choose the college that fits your budget" (Screenshot 4) */}
       <section style={{ maxWidth: '1360px', margin: '0 auto 70px auto', padding: '0 24px' }}>
         <div
+          className="compare-dark-banner"
           style={{
             backgroundColor: '#0c0714',
             borderRadius: '24px',
@@ -972,6 +974,8 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '28px',
             boxShadow: '0 15px 35px rgba(0, 0, 0, 0.2)'
           }}
         >
@@ -979,7 +983,7 @@ export default function CompareCollegesPage({ onOpenCounselling, onOpenPaymentBo
           <div className="cyber-grid" />
 
           {/* Left Text */}
-          <div style={{ position: 'relative', zIndex: 2, maxWidth: '520px' }}>
+          <div style={{ position: 'relative', zIndex: 2, maxWidth: '520px', flex: '1 1 240px' }}>
             <h3
               style={{
                 fontSize: 'clamp(24px, 3vw, 32px)',
